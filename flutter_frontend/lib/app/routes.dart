@@ -28,9 +28,9 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>? ?? {};
         return OTPScreen(
-          email: extra['email'] ?? '',
-          name: extra['name'] ?? '',
-          password: extra['password'] ?? '',
+          phoneNumber: extra['phoneNumber'] ?? '',
+          name: extra['name'],
+          isRegister: extra['isRegister'] == true,
         );
       },
     ),
@@ -56,8 +56,8 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>? ?? {};
         return CallScreen(
-          name: extra['name'] ?? 'Jane Cooper',
-          avatar: extra['avatar'] ?? 'https://i.pravatar.cc/150?u=10',
+          name: extra['name'] ?? 'Contact',
+          avatar: extra['avatar'] ?? '',
           type: extra['type'] ?? 'audio',
         );
       },

@@ -1,107 +1,117 @@
-import 'package:intl/intl.dart';
-import 'package:flutter_frontend/core/constants/api_constants.dart';
-import 'package:flutter_frontend/features/auth/data/models/user_model.dart';
+import '../../../../core/constants/api_constants.dart';
+import '../../../auth/data/models/user_model.dart';
 import 'message_model.dart';
 
 class ChatModel {
   final int id;
   final String name;
-  final UserModel? otherUser;
+  final String avatar;
   final String message;
   final String time;
   final int unread;
-  final String avatar;
+  final bool isGroup;
+  final UserModel? otherUser;
   final bool isTyping;
+  final bool isOnline;
+  final DateTime? lastSeen;
   final List<MessageModel> messages;
+  final bool hasMoreMessages;
+  final String? nextCursor;
 
-  ChatModel({
+  const ChatModel({
     required this.id,
     required this.name,
-    this.otherUser,
+    required this.avatar,
     required this.message,
     required this.time,
     required this.unread,
-    required this.avatar,
+    this.isGroup = false,
+    this.otherUser,
     this.isTyping = false,
+    this.isOnline = false,
+    this.lastSeen,
     this.messages = const [],
+    this.hasMoreMessages = true,
+    this.nextCursor,
   });
 
   factory ChatModel.fromJson(Map<String, dynamic> json) {
-    UserModel? other;
+    UserModel? otherUser;
+    String resolvedName = json['name']?.toString() ?? 'Chat';
+    String resolvedAvatar = '';
+    bool isOnline = false;
+    DateTime? lastSeen;
+
     if (json['other_users'] is List && (json['other_users'] as List).isNotEmpty) {
       final firstOther = (json['other_users'] as List).first;
       if (firstOther is Map<String, dynamic>) {
-        other = UserModel.fromJson(firstOther);
-      }
-    } else if (json['otherUser'] is Map<String, dynamic>) {
-      other = UserModel.fromJson(json['otherUser']);
-    }
-
-    final displayName = other?.name.isNotEmpty == true ? other!.name : (json['name'] ?? 'Chat');
-
-    String avatarUrl = '';
-    if (other?.profileImage != null && other!.profileImage!.isNotEmpty) {
-      avatarUrl = ApiConstants.formatMediaUrl(other.profileImage);
-    } else if (json['avatar'] != null && json['avatar'].toString().isNotEmpty) {
-      avatarUrl = ApiConstants.formatMediaUrl(json['avatar'].toString());
-    } else if (other != null) {
-      avatarUrl = 'https://i.pravatar.cc/150?u=${other.id}';
-    } else {
-      avatarUrl = 'https://i.pravatar.cc/150?u=${json['id']}';
-    }
-
-    String formattedTime = '';
-    final rawTime = json['last_message_time'] ?? json['time'];
-    if (rawTime != null && rawTime.toString().isNotEmpty) {
-      final parsedDate = DateTime.tryParse(rawTime.toString())?.toLocal();
-      if (parsedDate != null) {
-        formattedTime = DateFormat('h:mm a').format(parsedDate);
-      } else {
-        formattedTime = rawTime.toString();
+        otherUser = UserModel.fromJson(firstOther);
+        resolvedName = otherUser.name;
+        resolvedAvatar = otherUser.avatarUrl;
+        lastSeen = otherUser.lastSeen;
+        if (lastSeen != null) {
+          isOnline = DateTime.now().difference(lastSeen).inMinutes < 5;
+        }
       }
     }
 
-    List<MessageModel> parsedMessages = [];
-    if (json['messages'] is List) {
-      parsedMessages = (json['messages'] as List)
-          .map((m) => MessageModel.fromJson(m is Map<String, dynamic> ? m : {}))
-          .toList();
-    }
+    final rawLastMessage = json['last_message']?.toString() ?? '';
+    final rawLastMessageType = json['last_message_type']?.toString();
+    final displayMessage = rawLastMessage.isNotEmpty
+        ? rawLastMessage
+        : (rawLastMessageType == 'image' ? '📷 Photo' : '');
 
     return ChatModel(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id'].toString()) ?? 0,
-      name: displayName,
-      otherUser: other,
-      message: json['last_message'] ?? json['message'] ?? 'No messages yet',
-      time: formattedTime,
-      unread: json['unread_count'] ?? json['unread'] ?? 0,
-      avatar: avatarUrl,
-      isTyping: json['isTyping'] == true,
-      messages: parsedMessages,
+      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
+      name: resolvedName,
+      avatar: resolvedAvatar.isNotEmpty
+          ? resolvedAvatar
+          : 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(resolvedName)}&background=2AABEE&color=fff&size=200',
+      message: displayMessage,
+      time: json['last_message_time']?.toString() ?? '',
+      unread: json['unread_count'] is int ? json['unread_count'] : int.tryParse(json['unread_count']?.toString() ?? '0') ?? 0,
+      isGroup: json['is_group'] == true,
+      otherUser: otherUser,
+      isTyping: false,
+      isOnline: isOnline,
+      lastSeen: lastSeen,
+      messages: const [],
+      hasMoreMessages: true,
+      nextCursor: null,
     );
   }
 
   ChatModel copyWith({
     int? id,
     String? name,
-    UserModel? otherUser,
+    String? avatar,
     String? message,
     String? time,
     int? unread,
-    String? avatar,
+    bool? isGroup,
+    UserModel? otherUser,
     bool? isTyping,
+    bool? isOnline,
+    DateTime? lastSeen,
     List<MessageModel>? messages,
+    bool? hasMoreMessages,
+    String? nextCursor,
   }) {
     return ChatModel(
       id: id ?? this.id,
       name: name ?? this.name,
-      otherUser: otherUser ?? this.otherUser,
+      avatar: avatar ?? this.avatar,
       message: message ?? this.message,
       time: time ?? this.time,
       unread: unread ?? this.unread,
-      avatar: avatar ?? this.avatar,
+      isGroup: isGroup ?? this.isGroup,
+      otherUser: otherUser ?? this.otherUser,
       isTyping: isTyping ?? this.isTyping,
+      isOnline: isOnline ?? this.isOnline,
+      lastSeen: lastSeen ?? this.lastSeen,
       messages: messages ?? this.messages,
+      hasMoreMessages: hasMoreMessages ?? this.hasMoreMessages,
+      nextCursor: nextCursor ?? this.nextCursor,
     );
   }
 }

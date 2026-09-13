@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../constants/api_constants.dart';
 
@@ -23,10 +24,21 @@ class ApiClient {
 
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          if (_authToken != null && _authToken!.isNotEmpty) {
-            options.headers['Authorization'] = _authToken;
+        onRequest: (options, handler) async {
+          // Priority 1: explicitly stored token; Priority 2: live Firebase ID Token
+          String? token = _authToken;
+          if (token == null || token.isEmpty) {
+            try {
+              token = await FirebaseAuth.instance.currentUser?.getIdToken();
+            } catch (e) {
+              debugPrint('⚠️ [ApiClient] Failed getting live Firebase token: $e');
+            }
           }
+
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = token.startsWith('Bearer ') ? token : 'Bearer $token';
+          }
+
           if (kDebugMode) {
             debugPrint('🌐 [API Request] ${options.method} ${options.uri}');
           }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_frontend/app/theme/app_colors.dart';
 import 'package:flutter_frontend/app/theme/app_icons.dart';
 import 'package:flutter_frontend/app/theme/app_spacing.dart';
@@ -43,6 +44,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ref.read(chatProvider.notifier).setActiveChat(widget.chatId);
       ref.read(chatProvider.notifier).fetchMessages(widget.chatId);
     });
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels <= _scrollController.position.minScrollExtent + 50) {
+      ref.read(chatProvider.notifier).loadMoreMessages(widget.chatId);
+    }
   }
 
   @override
@@ -54,15 +63,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _onTextChanged(String text) {
-    setState(() {
-      _isTyping = text.trim().isNotEmpty;
-    });
+    final hasText = text.trim().isNotEmpty;
+    if (hasText != _isTyping) {
+      setState(() => _isTyping = hasText);
+    }
 
-    ref.read(chatProvider.notifier).emitTyping(widget.chatId);
-    _typingTimer?.cancel();
-    _typingTimer = Timer(const Duration(milliseconds: 1500), () {
-      ref.read(chatProvider.notifier).emitStopTyping(widget.chatId);
-    });
+    if (hasText) {
+      ref.read(chatProvider.notifier).emitTypingStarted(widget.chatId);
+      _typingTimer?.cancel();
+      _typingTimer = Timer(const Duration(milliseconds: 2000), () {
+        ref.read(chatProvider.notifier).emitTypingStopped(widget.chatId);
+      });
+    } else {
+      _typingTimer?.cancel();
+      ref.read(chatProvider.notifier).emitTypingStopped(widget.chatId);
+    }
   }
 
   Future<void> _handleSend() async {
@@ -72,7 +87,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _messageController.clear();
     setState(() => _isTyping = false);
     _typingTimer?.cancel();
-    ref.read(chatProvider.notifier).emitStopTyping(widget.chatId);
+    ref.read(chatProvider.notifier).emitTypingStopped(widget.chatId);
 
     await ref.read(chatProvider.notifier).sendMessage(widget.chatId, text);
     _scrollToBottom();
@@ -139,6 +154,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final messages = currentChat.messages;
     final isRecipientTyping = currentChat.isTyping;
+    final isOnline = currentChat.isOnline;
+
+    String subtitleText;
+    if (isRecipientTyping) {
+      subtitleText = 'typing...';
+    } else if (isOnline) {
+      subtitleText = 'Online';
+    } else if (currentChat.lastSeen != null) {
+      subtitleText = 'Last seen ${DateFormat('MMM d, h:mm a').format(currentChat.lastSeen!)}';
+    } else {
+      subtitleText = 'Offline';
+    }
 
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
@@ -159,7 +186,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               uri: widget.avatar,
               name: widget.name,
               size: 40,
-              isOnline: true,
+              isOnline: isOnline,
             ),
             const SizedBox(width: AppSpacing.m),
             Expanded(
@@ -178,9 +205,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    isRecipientTyping ? 'typing...' : 'Online',
+                    subtitleText,
                     style: TextStyle(
-                      color: isRecipientTyping ? AppColors.darkPrimary : AppColors.darkOnline,
+                      color: isRecipientTyping
+                          ? AppColors.darkPrimary
+                          : (isOnline ? AppColors.darkOnline : AppColors.darkTextSecondary),
                       fontSize: AppTypography.sizeXs,
                       fontWeight: AppTypography.medium,
                     ),
@@ -211,14 +240,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               });
             },
           ),
-          IconButton(
-            icon: const Icon(AppIcons.moreVertical, color: AppColors.darkText),
-            onPressed: () {},
-          ),
         ],
       ),
       body: Column(
         children: [
+          // Pagination loading indicator
+          if (chatState.isLoadingMore)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.darkPrimary,
+                ),
+              ),
+            ),
+
           // Messages List
           Expanded(
             child: ListView.builder(
@@ -227,7 +266,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               itemCount: messages.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) {
-                  // Date Divider "Today"
                   return Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.l,
@@ -259,6 +297,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 return MessageBubbleWidget(
                   message: msg,
                   isMe: isMe,
+                  onRetry: () {
+                    ref.read(chatProvider.notifier).retryFailedMessage(widget.chatId, msg);
+                  },
                 );
               },
             ),
@@ -281,14 +322,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
                       child: Row(
                         children: [
-                          IconButton(
-                            icon: const Icon(
-                              AppIcons.smile,
-                              color: AppColors.darkTextSecondary,
-                              size: 22,
-                            ),
-                            onPressed: () {},
-                          ),
+                          const SizedBox(width: AppSpacing.xs),
                           Expanded(
                             child: TextField(
                               controller: _messageController,
@@ -298,7 +332,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 fontSize: AppTypography.sizeM,
                               ),
                               decoration: const InputDecoration(
-                                hintText: 'Message',
+                                hintText: 'Message...',
                                 hintStyle: TextStyle(
                                   color: AppColors.darkTextSecondary,
                                   fontSize: AppTypography.sizeM,
@@ -347,10 +381,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       color: Colors.transparent,
                       child: InkWell(
                         customBorder: const CircleBorder(),
-                        onTap: _isTyping ? _handleSend : () {},
-                        child: Center(
+                        onTap: _handleSend,
+                        child: const Center(
                           child: Icon(
-                            _isTyping ? AppIcons.send : AppIcons.mic,
+                            AppIcons.send,
                             color: Colors.white,
                             size: 20,
                           ),

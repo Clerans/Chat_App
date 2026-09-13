@@ -6,7 +6,6 @@ class ApiConstants {
   static const int port = 5001;
 
   // Development host IPs
-  // 10.0.2.2 is the Android Emulator loopback alias to host machine localhost
   static const String emulatorHost = '10.0.2.2';
   static const String defaultLanIp = '192.168.8.109';
 
@@ -16,7 +15,6 @@ class ApiConstants {
     }
 
     if (Platform.isAndroid) {
-      // 10.0.2.2 connects directly to host machine localhost:5001 from Android Emulator
       return 'http://$emulatorHost:$port';
     } else if (Platform.isIOS) {
       return 'http://localhost:$port';
@@ -27,18 +25,23 @@ class ApiConstants {
 
   static String get apiBaseUrl => '$baseUrl/api';
 
-  // Auth Endpoints
-  static const String login = '/auth/login';
-  static const String register = '/auth/register';
+  // Auth & User Endpoints
+  static const String syncUser = '/auth/sync';
+  static const String me = '/auth/me';
   static const String users = '/auth/users';
   static const String profile = '/auth/profile';
-  static const String sendOtp = '/auth/send-otp';
-  static const String verifyOtp = '/auth/verify-otp';
 
   // Chat & Message Endpoints
   static const String chats = '/chats';
   static const String messages = '/messages';
-  static String getMessages(int chatId) => '/messages/$chatId';
+  static String getMessages(int chatId, {String? before, int limit = 30}) {
+    String url = '/messages/$chatId?limit=$limit';
+    if (before != null && before.isNotEmpty) {
+      url += '&before=${Uri.encodeComponent(before)}';
+    }
+    return url;
+  }
+
   static String markMessagesAsRead(int chatId) => '/messages/read/$chatId';
 
   // Helper to format full file/avatar URL

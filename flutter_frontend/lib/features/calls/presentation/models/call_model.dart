@@ -15,54 +15,25 @@ class CallModel {
     required this.avatar,
   });
 
-  static const List<CallModel> mockCalls = [
-    CallModel(
-      id: '1',
-      name: 'Raheel Ahmad',
-      status: 'missed',
-      time: '(3) 6 Minutes Ago',
-      type: 'audio',
-      avatar: 'https://i.pravatar.cc/150?u=12',
-    ),
-    CallModel(
-      id: '2',
-      name: 'Salwa Batool',
-      status: 'outgoing',
-      time: '(3) 9 Minutes Ago',
-      type: 'video',
-      avatar: 'https://i.pravatar.cc/150?u=13',
-    ),
-    CallModel(
-      id: '3',
-      name: 'Raheel Ahmad',
-      status: 'missed',
-      time: '(3) 6 Minutes Ago',
-      type: 'audio',
-      avatar: 'https://i.pravatar.cc/150?u=12',
-    ),
-    CallModel(
-      id: '4',
-      name: 'Salwa Batool',
-      status: 'outgoing',
-      time: '(3) 9 Minutes Ago',
-      type: 'video',
-      avatar: 'https://i.pravatar.cc/150?u=13',
-    ),
-    CallModel(
-      id: '5',
-      name: 'Raheel Ahmad',
-      status: 'missed',
-      time: '(3) 6 Minutes Ago',
-      type: 'audio',
-      avatar: 'https://i.pravatar.cc/150?u=12',
-    ),
-    CallModel(
-      id: '6',
-      name: 'Raheel Ahmad',
-      status: 'missed',
-      time: '(3) 6 Minutes Ago',
-      type: 'audio',
-      avatar: 'https://i.pravatar.cc/150?u=12',
-    ),
-  ];
+  factory CallModel.fromJson(Map<String, dynamic> json) {
+    return CallModel(
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'incoming',
+      time: json['time']?.toString() ?? '',
+      type: json['type']?.toString() ?? 'audio',
+      avatar: json['avatar']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'status': status,
+      'time': time,
+      'type': type,
+      'avatar': avatar,
+    };
+  }
 }

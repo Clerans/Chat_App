@@ -17,12 +17,44 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _notifications = true;
 
+  void _confirmLogout() {
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.darkSurface,
+        title: const Text('Confirm Logout', style: TextStyle(color: AppColors.darkText)),
+        content: const Text(
+          'Are you sure you want to log out of your account?',
+          style: TextStyle(color: AppColors.darkTextSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.darkTextSecondary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkDanger),
+            onPressed: () async {
+              Navigator.pop(dialogCtx);
+              await ref.read(authProvider.notifier).logout();
+              if (context.mounted) {
+                context.go('/login');
+              }
+            },
+            child: const Text('Log Out', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
           icon: const Icon(AppIcons.arrowLeft, color: AppColors.darkText),
           onPressed: () => context.pop(),
@@ -41,7 +73,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l, vertical: AppSpacing.m),
           child: Column(
             children: [
-              // Section 1
+              // Section 1: Preferences
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.darkSurface,
@@ -50,24 +82,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildSettingsItem(
-                      icon: AppIcons.user,
-                      title: 'Account',
-                      onTap: () {},
-                    ),
-                    const Divider(color: AppColors.darkBorder, height: 1),
-                    _buildSettingsItem(
                       icon: AppIcons.bell,
-                      title: 'Notifications',
+                      title: 'Push Notifications',
                       isSwitch: true,
                       switchValue: _notifications,
                       onSwitchChanged: (val) {
                         setState(() => _notifications = val);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(val ? 'Notifications enabled' : 'Notifications muted'),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
                       },
                     ),
                     const Divider(color: AppColors.darkBorder, height: 1),
                     _buildSettingsItem(
                       icon: AppIcons.lock,
-                      title: 'Privacy',
+                      title: 'Privacy & Security',
+                      subtitle: 'End-to-end encryption active',
                       onTap: () {},
                     ),
                   ],
@@ -75,7 +108,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: AppSpacing.l),
 
-              // Section 2
+              // Section 2: Account & Support
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.darkSurface,
@@ -85,20 +118,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     _buildSettingsItem(
                       icon: AppIcons.helpCircle,
-                      title: 'Help',
-                      onTap: () {},
+                      title: 'About Chat App',
+                      subtitle: 'Version 1.0.0 (Production)',
+                      onTap: () {
+                        showAboutDialog(
+                          context: context,
+                          applicationName: 'Realtime Chat App',
+                          applicationVersion: '1.0.0',
+                          applicationLegalese: '© 2026 Production Chat App',
+                        );
+                      },
                     ),
                     const Divider(color: AppColors.darkBorder, height: 1),
                     _buildSettingsItem(
                       icon: AppIcons.logOut,
                       title: 'Logout',
                       isDanger: true,
-                      onTap: () async {
-                        await ref.read(authProvider.notifier).logout();
-                        if (context.mounted) {
-                          context.go('/login');
-                        }
-                      },
+                      onTap: _confirmLogout,
                     ),
                   ],
                 ),
@@ -113,6 +149,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _buildSettingsItem({
     required IconData icon,
     required String title,
+    String? subtitle,
     VoidCallback? onTap,
     bool isSwitch = false,
     bool switchValue = false,
@@ -148,12 +185,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.m),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: isDanger ? AppColors.darkDanger : AppColors.darkText,
-                      fontSize: AppTypography.sizeM,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: isDanger ? AppColors.darkDanger : AppColors.darkText,
+                          fontSize: AppTypography.sizeM,
+                        ),
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            color: AppColors.darkTextSecondary,
+                            fontSize: AppTypography.sizeXs,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_frontend/features/auth/presentation/screens/login_screen.dart';
 
 void main() {
-  testWidgets('LoginScreen renders Welcome Back, inputs, and sign in button', (WidgetTester tester) async {
+  testWidgets('LoginScreen renders Welcome Back, phone input, and send code button', (WidgetTester tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
@@ -14,9 +14,8 @@ void main() {
     );
 
     expect(find.text('Welcome Back'), findsOneWidget);
-    expect(find.text('Email Address'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Phone Number'), findsOneWidget);
+    expect(find.text('Send Verification Code'), findsOneWidget);
     expect(find.text('Create Account'), findsOneWidget);
   });
 }

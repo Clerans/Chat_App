@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_client.dart';
@@ -10,25 +9,43 @@ class ChatRepository {
 
   Future<List<ChatModel>> getUserChats() async {
     final response = await _apiClient.dio.get(ApiConstants.chats);
-    final List list = response.data is List ? response.data : [];
-    return list.map((item) => ChatModel.fromJson(item is Map<String, dynamic> ? item : {})).toList();
+    if (response.data != null && response.data['chats'] is List) {
+      return (response.data['chats'] as List)
+          .map((item) => ChatModel.fromJson(item as Map<String, dynamic>))
+          .toList();
+    }
+    return [];
   }
 
-  Future<ChatModel> createChat(int userId) async {
-    final response = await _apiClient.dio.post(
-      ApiConstants.chats,
-      data: {'userId': userId},
+  Future<Map<String, dynamic>> getMessages(int chatId, {String? before, int limit = 30}) async {
+    final response = await _apiClient.dio.get(
+      ApiConstants.getMessages(chatId, before: before, limit: limit),
     );
-    return ChatModel.fromJson(response.data as Map<String, dynamic>);
+
+    if (response.data != null && response.data['messages'] is List) {
+      final messages = (response.data['messages'] as List)
+          .map((item) => MessageModel.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final pagination = response.data['pagination'] as Map<String, dynamic>? ?? {};
+      final bool hasMore = pagination['hasMore'] == true;
+      final String? nextCursor = pagination['nextCursor']?.toString();
+
+      return {
+        'messages': messages,
+        'hasMore': hasMore,
+        'nextCursor': nextCursor,
+      };
+    }
+
+    return {
+      'messages': <MessageModel>[],
+      'hasMore': false,
+      'nextCursor': null,
+    };
   }
 
-  Future<List<MessageModel>> getMessages(int chatId) async {
-    final response = await _apiClient.dio.get(ApiConstants.getMessages(chatId));
-    final List list = response.data is List ? response.data : [];
-    return list.map((item) => MessageModel.fromJson(item is Map<String, dynamic> ? item : {})).toList();
-  }
-
-  Future<MessageModel> sendTextMessage(int chatId, String content) async {
+  Future<MessageModel> sendTextMessage(int chatId, String content, {String? tempId}) async {
     final response = await _apiClient.dio.post(
       ApiConstants.messages,
       data: {
@@ -37,36 +54,59 @@ class ChatRepository {
         'messageType': 'text',
       },
     );
-    return MessageModel.fromJson(response.data as Map<String, dynamic>);
+
+    if (response.data != null && response.data['message'] != null) {
+      final json = response.data['message'] as Map<String, dynamic>;
+      if (tempId != null) {
+        json['tempId'] = tempId;
+      }
+      return MessageModel.fromJson(json);
+    }
+    throw Exception('Failed to send text message');
   }
 
-  Future<MessageModel> sendFileMessage(int chatId, String filePath) async {
-    final fileName = filePath.split(Platform.pathSeparator).last;
-    final extension = fileName.split('.').last.toLowerCase();
-    final mimeType = (extension == 'jpg' || extension == 'jpeg') ? 'jpeg' : 'png';
-
+  Future<MessageModel> sendFileMessage(
+    int chatId,
+    String filePath, {
+    String? tempId,
+    Function(int sent, int total)? onProgress,
+  }) async {
+    final fileName = filePath.split('/').last;
     final formData = FormData.fromMap({
       'chatId': chatId,
       'messageType': 'image',
-      'file': await MultipartFile.fromFile(
-        filePath,
-        filename: fileName,
-        contentType: DioMediaType('image', mimeType),
-      ),
+      'file': await MultipartFile.fromFile(filePath, filename: fileName),
     });
 
     final response = await _apiClient.dio.post(
       ApiConstants.messages,
       data: formData,
-      options: Options(
-        headers: {'Content-Type': 'multipart/form-data'},
-      ),
+      onSendProgress: onProgress,
     );
 
-    return MessageModel.fromJson(response.data as Map<String, dynamic>);
+    if (response.data != null && response.data['message'] != null) {
+      final json = response.data['message'] as Map<String, dynamic>;
+      if (tempId != null) {
+        json['tempId'] = tempId;
+      }
+      return MessageModel.fromJson(json);
+    }
+    throw Exception('Failed to send image message');
   }
 
   Future<void> markAsRead(int chatId) async {
     await _apiClient.dio.put(ApiConstants.markMessagesAsRead(chatId));
+  }
+
+  Future<ChatModel> createChat(int targetUserId) async {
+    final response = await _apiClient.dio.post(
+      ApiConstants.chats,
+      data: {'userId': targetUserId},
+    );
+
+    if (response.data != null && response.data['chat'] != null) {
+      return ChatModel.fromJson(response.data['chat'] as Map<String, dynamic>);
+    }
+    throw Exception('Failed to create or fetch conversation');
   }
 }

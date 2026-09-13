@@ -100,7 +100,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           fontSize: AppTypography.sizeM,
                         ),
                         decoration: const InputDecoration(
-                          hintText: 'Search',
+                          hintText: 'Search conversations...',
                           hintStyle: TextStyle(
                             color: AppColors.darkTextSecondary,
                             fontSize: AppTypography.sizeM,
@@ -136,24 +136,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onRefresh: () async {
                   await ref.read(chatProvider.notifier).fetchChats();
                 },
-                child: filteredChats.isEmpty
-                    ? Center(
-                        child: Text(
-                          chatState.isLoading ? 'Loading chats...' : 'No chats yet',
-                          style: const TextStyle(
-                            color: AppColors.darkTextSecondary,
-                            fontSize: AppTypography.sizeM,
-                          ),
-                        ),
+                child: chatState.isLoading && chatState.chats.isEmpty
+                    ? const Center(
+                        child: CircularProgressIndicator(color: AppColors.darkPrimary),
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-                        itemCount: filteredChats.length,
-                        itemBuilder: (context, index) {
-                          final chat = filteredChats[index];
-                          return _buildChatItem(chat);
-                        },
-                      ),
+                    : filteredChats.isEmpty
+                        ? Center(
+                            child: Text(
+                              _searchQuery.isNotEmpty ? 'No conversations found' : 'No messages yet. Start a chat from Contacts!',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AppColors.darkTextSecondary,
+                                fontSize: AppTypography.sizeM,
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+                            itemCount: filteredChats.length,
+                            itemBuilder: (context, index) {
+                              final chat = filteredChats[index];
+                              return _buildChatItem(chat);
+                            },
+                          ),
               ),
             ),
           ],
@@ -182,7 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 uri: chat.avatar,
                 name: chat.name,
                 size: 60,
-                isOnline: true,
+                isOnline: chat.isOnline,
               ),
               const SizedBox(width: AppSpacing.m),
               Expanded(

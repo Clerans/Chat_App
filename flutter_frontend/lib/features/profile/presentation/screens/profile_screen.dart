@@ -40,10 +40,81 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  void _showEditNameDialog(String currentName) {
+    final controller = TextEditingController(text: currentName);
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.darkSurface,
+        title: const Text('Edit Display Name', style: TextStyle(color: AppColors.darkText)),
+        content: TextField(
+          controller: controller,
+          style: const TextStyle(color: AppColors.darkText),
+          decoration: const InputDecoration(
+            hintText: 'Enter your name',
+            hintStyle: TextStyle(color: AppColors.darkTextSecondary),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.darkTextSecondary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkPrimary),
+            onPressed: () async {
+              final newName = controller.text.trim();
+              if (newName.isNotEmpty) {
+                Navigator.pop(dialogCtx);
+                await ref.read(authProvider.notifier).updateProfile(name: newName);
+              }
+            },
+            child: const Text('Save', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmLogout() {
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.darkSurface,
+        title: const Text('Confirm Logout', style: TextStyle(color: AppColors.darkText)),
+        content: const Text(
+          'Are you sure you want to log out of your account?',
+          style: TextStyle(color: AppColors.darkTextSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.darkTextSecondary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkDanger),
+            onPressed: () async {
+              Navigator.pop(dialogCtx);
+              await ref.read(authProvider.notifier).logout();
+              if (context.mounted) {
+                context.go('/login');
+              }
+            },
+            child: const Text('Log Out', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final user = authState.user;
+
+    final displayIdentifier = (user?.phoneNumber != null && user!.phoneNumber!.isNotEmpty)
+        ? user.phoneNumber!
+        : (user?.email.isNotEmpty == true ? user!.email : 'Online');
 
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
@@ -62,27 +133,64 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 child: Row(
                   children: [
-                    CustomAvatar(
-                      uri: user?.avatarUrl,
-                      name: user?.name,
-                      size: 60,
+                    GestureDetector(
+                      onTap: _handleEditPhoto,
+                      child: Stack(
+                        children: [
+                          CustomAvatar(
+                            uri: user?.avatarUrl,
+                            name: user?.name,
+                            size: 64,
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: AppColors.darkPrimary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt,
+                                size: 12,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.m),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            user?.name ?? 'User',
-                            style: const TextStyle(
-                              color: AppColors.darkText,
-                              fontSize: AppTypography.sizeL,
-                              fontWeight: AppTypography.bold,
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  user?.name ?? 'User',
+                                  style: const TextStyle(
+                                    color: AppColors.darkText,
+                                    fontSize: AppTypography.sizeL,
+                                    fontWeight: AppTypography.bold,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  AppIcons.edit2,
+                                  color: AppColors.darkPrimary,
+                                  size: 16,
+                                ),
+                                onPressed: () => _showEditNameDialog(user?.name ?? ''),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
                           Text(
-                            user?.email ?? 'email@example.com',
+                            displayIdentifier,
                             style: const TextStyle(
                               color: AppColors.darkTextSecondary,
                               fontSize: AppTypography.sizeS,
@@ -90,14 +198,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ],
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        AppIcons.edit2,
-                        color: AppColors.darkOnline,
-                        size: 20,
-                      ),
-                      onPressed: _handleEditPhoto,
                     ),
                   ],
                 ),
@@ -110,50 +210,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   children: [
                     _buildProfileItem(
-                      icon: AppIcons.key,
-                      title: 'Account',
-                      onTap: () {},
-                    ),
-                    _buildProfileItem(
-                      icon: AppIcons.lock,
-                      title: 'Privacy',
-                      onTap: () {},
-                    ),
-                    _buildProfileItem(
                       icon: AppIcons.messageSquare,
-                      title: 'Chat',
+                      title: 'Chats',
                       onTap: () => context.go('/home'),
                     ),
                     _buildProfileItem(
                       icon: AppIcons.bell,
-                      title: 'Notification',
+                      title: 'Settings & Notifications',
                       onTap: () => context.push('/settings'),
-                    ),
-                    _buildProfileItem(
-                      icon: AppIcons.globe,
-                      title: 'App Language',
-                      onTap: () {},
-                    ),
-                    _buildProfileItem(
-                      icon: AppIcons.helpCircle,
-                      title: 'Help',
-                      onTap: () {},
-                    ),
-                    _buildProfileItem(
-                      icon: AppIcons.users,
-                      title: 'Invite A Friend',
-                      onTap: () {},
                     ),
                     _buildProfileItem(
                       icon: AppIcons.logOut,
                       title: 'Log Out',
                       isDanger: true,
-                      onTap: () async {
-                        await ref.read(authProvider.notifier).logout();
-                        if (context.mounted) {
-                          context.go('/login');
-                        }
-                      },
+                      onTap: _confirmLogout,
                     ),
                   ],
                 ),

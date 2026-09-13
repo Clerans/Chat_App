@@ -17,38 +17,46 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  bool _showPassword = false;
+  final TextEditingController _phoneController = TextEditingController();
   bool _isLoading = false;
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
-  Future<void> _handleLogin() async {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
+  Future<void> _handleSendOtp() async {
+    final phone = _phoneController.text.trim();
 
-    if (email.isEmpty || password.isEmpty) {
+    if (phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in email and password')),
+        const SnackBar(
+          content: Text('Please enter your phone number with country code (e.g. +1 555 123 4567)'),
+          backgroundColor: AppColors.darkDanger,
+        ),
       );
       return;
     }
 
     setState(() => _isLoading = true);
-    final success = await ref.read(authProvider.notifier).login(email, password);
+
+    final success = await ref.read(authProvider.notifier).sendPhoneOtp(phone);
+
     setState(() => _isLoading = false);
 
     if (success && mounted) {
-      context.go('/home');
+      context.push('/otp', extra: {
+        'phoneNumber': phone,
+        'isRegister': false,
+      });
     } else if (mounted) {
+      final error = ref.read(authProvider).errorMessage ?? 'Failed to send verification code.';
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Login failed. Please check your credentials.')),
+        SnackBar(
+          content: Text(error),
+          backgroundColor: AppColors.darkDanger,
+        ),
       );
     }
   }
@@ -99,7 +107,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.s),
                 const Text(
-                  'Please enter your details to sign in',
+                  'Enter your phone number to sign in with SMS OTP',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.darkTextSecondary,
                     fontSize: AppTypography.sizeM,
@@ -107,179 +116,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
-                // Form
+                // Form Input
                 CustomInput(
-                  label: 'Email Address',
-                  placeholder: 'name@company.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
+                  label: 'Phone Number',
+                  placeholder: '+1 555 123 4567',
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
                   leftIcon: const Icon(
-                    AppIcons.mail,
+                    AppIcons.phone,
                     color: AppColors.darkTextSecondary,
                     size: 20,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.m),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(left: AppSpacing.xs),
-                      child: Text(
-                        'Password',
-                        style: TextStyle(
-                          color: AppColors.darkTextSecondary,
-                          fontSize: AppTypography.sizeS,
-                          fontWeight: AppTypography.medium,
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Password reset link sent')),
-                        );
-                      },
-                      child: const Text(
-                        'Forgot?',
-                        style: TextStyle(
-                          color: AppColors.darkPrimary,
-                          fontSize: AppTypography.sizeS,
-                          fontWeight: AppTypography.medium,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
                 const SizedBox(height: AppSpacing.s),
-
-                CustomInput(
-                  placeholder: '........',
-                  controller: _passwordController,
-                  obscureText: !_showPassword,
-                  leftIcon: const Icon(
-                    AppIcons.lock,
-                    color: AppColors.darkTextSecondary,
-                    size: 20,
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: AppSpacing.xs),
+                    child: Text(
+                      'Include country code (e.g., +1 for US, +94 for LK)',
+                      style: TextStyle(
+                        color: AppColors.darkTextSecondary,
+                        fontSize: AppTypography.sizeXs,
+                      ),
+                    ),
                   ),
-                  rightIcon: Icon(
-                    _showPassword ? AppIcons.eyeOff : AppIcons.eye,
-                    color: AppColors.darkTextSecondary,
-                    size: 20,
-                  ),
-                  onRightIconTap: () {
-                    setState(() => _showPassword = !_showPassword);
-                  },
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
-                // Sign In Button
+                // Send OTP Button
                 CustomButton(
-                  title: _isLoading ? 'Signing In...' : 'Sign In',
+                  title: _isLoading ? 'Sending SMS Code...' : 'Send Verification Code',
                   isLoading: _isLoading,
-                  onPressed: _handleLogin,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-
-                // Divider
-                Row(
-                  children: const [
-                    Expanded(child: Divider(color: AppColors.darkBorder)),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.m),
-                      child: Text(
-                        'OR CONTINUE WITH',
-                        style: TextStyle(
-                          color: AppColors.darkTextSecondary,
-                          fontSize: AppTypography.sizeXs,
-                          fontWeight: AppTypography.medium,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: AppColors.darkBorder)),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xl),
-
-                // Social Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: AppColors.darkSurface,
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusM),
-                          border: Border.all(color: AppColors.darkBorder),
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusM),
-                            onTap: () {},
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
-                                Text(
-                                  'G',
-                                  style: TextStyle(
-                                    color: Color(0xFFEA4335),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Google',
-                                  style: TextStyle(
-                                    color: AppColors.darkText,
-                                    fontWeight: AppTypography.medium,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.m),
-                    Expanded(
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: AppColors.darkSurface,
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusM),
-                          border: Border.all(color: AppColors.darkBorder),
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusM),
-                            onTap: () {},
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
-                                Text(
-                                  '🍎',
-                                  style: TextStyle(fontSize: 18),
-                                ),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Apple',
-                                  style: TextStyle(
-                                    color: AppColors.darkText,
-                                    fontWeight: AppTypography.medium,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  onPressed: _handleSendOtp,
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
