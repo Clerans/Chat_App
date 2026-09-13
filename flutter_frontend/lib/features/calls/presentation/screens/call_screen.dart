@@ -58,8 +58,6 @@ class _CallScreenState extends State<CallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
     return Scaffold(
       backgroundColor: const Color(0xFF0B141F),
       body: Stack(
@@ -230,11 +228,11 @@ class _CallScreenState extends State<CallScreen> {
                               ),
                             ],
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Transform(
                               alignment: Alignment.center,
                               transform: Matrix4.rotationZ(2.356), // ~135 degrees
-                              child: Icon(
+                              child: const Icon(
                                 LucideIcons.phone,
                                 color: Colors.white,
                                 size: 32,

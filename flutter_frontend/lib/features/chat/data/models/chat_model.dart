@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
-import '../../../../core/constants/api_constants.dart';
-import '../../auth/data/models/user_model.dart';
+import 'package:flutter_frontend/core/constants/api_constants.dart';
+import 'package:flutter_frontend/features/auth/data/models/user_model.dart';
 import 'message_model.dart';
 
 class ChatModel {

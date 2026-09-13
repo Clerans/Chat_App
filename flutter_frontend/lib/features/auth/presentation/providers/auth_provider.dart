@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_frontend/core/network/api_client.dart';
 import 'package:flutter_frontend/core/network/socket_service.dart';
@@ -148,7 +147,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     _apiClient.clearAuthToken();
     await SecureStorageService.deleteItem('userToken');
     await SecureStorageService.deleteItem('userData');
-    state = const AuthState(isLoading: false, clearUser: true);
+    state = const AuthState(isLoading: false);
   }
 }
 

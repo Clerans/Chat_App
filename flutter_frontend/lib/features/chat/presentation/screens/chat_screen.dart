@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/custom_avatar.dart';
-import '../../../../shared/widgets/message_bubble.dart';
-import '../../auth/presentation/providers/auth_provider.dart';
-import '../providers/chat_provider.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
+import 'package:flutter_frontend/shared/widgets/message_bubble.dart';
+import 'package:flutter_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:flutter_frontend/features/chat/presentation/providers/chat_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final int chatId;
@@ -341,7 +341,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        shape: const CircleBorder(),
+                        customBorder: const CircleBorder(),
                         onTap: _isTyping ? _handleSend : () {},
                         child: Center(
                           child: Icon(
