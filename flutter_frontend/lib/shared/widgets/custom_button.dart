@@ -39,7 +39,7 @@ class CustomButton extends StatelessWidget {
         boxShadow: isPrimary
             ? [
                 BoxShadow(
-                  color: AppColors.darkPrimary.withOpacity(0.35),
+                  color: AppColors.darkPrimary.withValues(alpha: 0.35),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),

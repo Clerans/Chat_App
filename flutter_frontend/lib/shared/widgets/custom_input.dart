@@ -102,7 +102,7 @@ class _CustomInputState extends State<CustomInput> {
             boxShadow: _isFocused
                 ? [
                     BoxShadow(
-                      color: AppColors.darkPrimary.withOpacity(0.25),
+                      color: AppColors.darkPrimary.withValues(alpha: 0.25),
                       blurRadius: 10,
                       offset: const Offset(0, 0),
                     ),

@@ -85,10 +85,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
               height: 220,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.darkPrimary.withOpacity(0.18),
+                color: AppColors.darkPrimary.withValues(alpha: 0.18),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.darkPrimary.withOpacity(0.3),
+                    color: AppColors.darkPrimary.withValues(alpha: 0.3),
                     blurRadius: 70,
                     spreadRadius: 20,
                   ),

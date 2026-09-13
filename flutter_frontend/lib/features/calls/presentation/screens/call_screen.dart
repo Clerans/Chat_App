@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
 
 class CallScreen extends StatefulWidget {
   final String name;
@@ -75,7 +75,7 @@ class _CallScreenState extends State<CallScreen> {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
-                color: const Color(0xFF0B141F).withOpacity(0.85),
+                color: const Color(0xFF0B141F).withValues(alpha: 0.85),
               ),
             ),
           ),
@@ -94,7 +94,7 @@ class _CallScreenState extends State<CallScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: const Icon(LucideIcons.arrowLeft, color: Colors.white),
+                        icon: const Icon(AppIcons.arrowLeft, color: Colors.white),
                         onPressed: () => context.pop(),
                       ),
                       const Text(
@@ -121,7 +121,7 @@ class _CallScreenState extends State<CallScreen> {
                         border: Border.all(color: AppColors.darkPrimary, width: 2),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.darkPrimary.withOpacity(0.5),
+                            color: AppColors.darkPrimary.withValues(alpha: 0.5),
                             blurRadius: 25,
                             spreadRadius: 2,
                           ),
@@ -181,8 +181,8 @@ class _CallScreenState extends State<CallScreen> {
                           // Mute Button
                           _buildControlButton(
                             isActive: _isMuted,
-                            activeIcon: LucideIcons.micOff,
-                            inactiveIcon: LucideIcons.mic,
+                            activeIcon: AppIcons.micOff,
+                            inactiveIcon: AppIcons.mic,
                             onTap: () {
                               setState(() => _isMuted = !_isMuted);
                             },
@@ -191,8 +191,8 @@ class _CallScreenState extends State<CallScreen> {
                           // Video Button
                           _buildControlButton(
                             isActive: _isVideo,
-                            activeIcon: LucideIcons.video,
-                            inactiveIcon: LucideIcons.videoOff,
+                            activeIcon: AppIcons.video,
+                            inactiveIcon: AppIcons.videoOff,
                             onTap: () {
                               setState(() => _isVideo = !_isVideo);
                             },
@@ -201,8 +201,8 @@ class _CallScreenState extends State<CallScreen> {
                           // Speaker Button
                           _buildControlButton(
                             isActive: _isSpeaker,
-                            activeIcon: LucideIcons.volume2,
-                            inactiveIcon: LucideIcons.volume2,
+                            activeIcon: AppIcons.volume2,
+                            inactiveIcon: AppIcons.volume2,
                             onTap: () {
                               setState(() => _isSpeaker = !_isSpeaker);
                             },
@@ -222,7 +222,7 @@ class _CallScreenState extends State<CallScreen> {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.darkDanger.withOpacity(0.4),
+                                color: AppColors.darkDanger.withValues(alpha: 0.4),
                                 blurRadius: 15,
                                 offset: const Offset(0, 4),
                               ),
@@ -233,7 +233,7 @@ class _CallScreenState extends State<CallScreen> {
                               alignment: Alignment.center,
                               transform: Matrix4.rotationZ(2.356), // ~135 degrees
                               child: const Icon(
-                                LucideIcons.phone,
+                                AppIcons.phoneFilled,
                                 color: Colors.white,
                                 size: 32,
                               ),
@@ -264,7 +264,7 @@ class _CallScreenState extends State<CallScreen> {
         width: 64,
         height: 64,
         decoration: BoxDecoration(
-          color: isActive ? Colors.white : Colors.white.withOpacity(0.15),
+          color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.15),
           shape: BoxShape.circle,
         ),
         child: Center(
