@@ -187,8 +187,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: isDanger
-                          ? AppColors.darkDanger.withOpacity(0.12)
-                          : AppColors.darkPrimary.withOpacity(0.12),
+                          ? AppColors.darkDanger.withValues(alpha: 0.12)
+                          : AppColors.darkPrimary.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Center(

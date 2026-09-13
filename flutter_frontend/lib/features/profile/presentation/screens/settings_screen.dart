@@ -135,7 +135,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: isDanger
-                          ? AppColors.darkDanger.withOpacity(0.12)
+                          ? AppColors.darkDanger.withValues(alpha: 0.12)
                           : AppColors.darkBackground,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusS),
                     ),
