@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/custom_avatar.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -93,7 +93,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     IconButton(
                       icon: const Icon(
-                        LucideIcons.edit2,
+                        AppIcons.edit2,
                         color: AppColors.darkOnline,
                         size: 20,
                       ),
@@ -110,42 +110,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   children: [
                     _buildProfileItem(
-                      icon: LucideIcons.key,
+                      icon: AppIcons.key,
                       title: 'Account',
                       onTap: () {},
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.lock,
+                      icon: AppIcons.lock,
                       title: 'Privacy',
                       onTap: () {},
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.messageSquare,
+                      icon: AppIcons.messageSquare,
                       title: 'Chat',
                       onTap: () => context.go('/home'),
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.bell,
+                      icon: AppIcons.bell,
                       title: 'Notification',
                       onTap: () => context.push('/settings'),
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.globe,
+                      icon: AppIcons.globe,
                       title: 'App Language',
                       onTap: () {},
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.helpCircle,
+                      icon: AppIcons.helpCircle,
                       title: 'Help',
                       onTap: () {},
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.users,
+                      icon: AppIcons.users,
                       title: 'Invite A Friend',
                       onTap: () {},
                     ),
                     _buildProfileItem(
-                      icon: LucideIcons.logOut,
+                      icon: AppIcons.logOut,
                       title: 'Log Out',
                       isDanger: true,
                       onTap: () async {
@@ -211,7 +211,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               ),
               const Icon(
-                LucideIcons.chevronRight,
+                AppIcons.chevronRight,
                 color: AppColors.darkTextSecondary,
                 size: 20,
               ),

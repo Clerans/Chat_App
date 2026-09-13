@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
 import 'package:flutter_frontend/app/theme/app_spacing.dart';
 import 'package:flutter_frontend/app/theme/app_typography.dart';
 import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
@@ -147,7 +147,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         elevation: 0,
         leadingWidth: 40,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: AppColors.darkText),
+          icon: const Icon(AppIcons.arrowLeft, color: AppColors.darkText),
           onPressed: () {
             ref.read(chatProvider.notifier).setActiveChat(null);
             context.pop();
@@ -192,7 +192,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.video, color: AppColors.darkText),
+            icon: const Icon(AppIcons.video, color: AppColors.darkText),
             onPressed: () {
               context.push('/call', extra: {
                 'name': widget.name,
@@ -202,7 +202,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(LucideIcons.phone, color: AppColors.darkText),
+            icon: const Icon(AppIcons.phone, color: AppColors.darkText),
             onPressed: () {
               context.push('/call', extra: {
                 'name': widget.name,
@@ -212,7 +212,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(LucideIcons.moreVertical, color: AppColors.darkText),
+            icon: const Icon(AppIcons.moreVertical, color: AppColors.darkText),
             onPressed: () {},
           ),
         ],
@@ -283,7 +283,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         children: [
                           IconButton(
                             icon: const Icon(
-                              LucideIcons.smile,
+                              AppIcons.smile,
                               color: AppColors.darkTextSecondary,
                               size: 22,
                             ),
@@ -310,7 +310,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           ),
                           IconButton(
                             icon: const Icon(
-                              LucideIcons.paperclip,
+                              AppIcons.paperclip,
                               color: AppColors.darkTextSecondary,
                               size: 20,
                             ),
@@ -318,7 +318,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           ),
                           IconButton(
                             icon: const Icon(
-                              LucideIcons.camera,
+                              AppIcons.camera,
                               color: AppColors.darkTextSecondary,
                               size: 20,
                             ),
@@ -350,7 +350,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         onTap: _isTyping ? _handleSend : () {},
                         child: Center(
                           child: Icon(
-                            _isTyping ? LucideIcons.send : LucideIcons.mic,
+                            _isTyping ? AppIcons.send : AppIcons.mic,
                             color: Colors.white,
                             size: 20,
                           ),

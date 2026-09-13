@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
 import '../../../calls/presentation/screens/calls_screen.dart';
 import '../../../chat/presentation/screens/home_screen.dart';
 import '../../../contacts/presentation/screens/contacts_screen.dart';
@@ -52,23 +52,23 @@ class _MainTabScreenState extends State<MainTabScreen> {
           showUnselectedLabels: false,
           items: const [
             BottomNavigationBarItem(
-              icon: Icon(LucideIcons.messageSquare, size: 24),
-              activeIcon: Icon(LucideIcons.messageSquare, size: 24),
+              icon: Icon(AppIcons.messageSquare, size: 24),
+              activeIcon: Icon(AppIcons.messageSquareFilled, size: 24),
               label: 'Messages',
             ),
             BottomNavigationBarItem(
-              icon: Icon(LucideIcons.phone, size: 24),
-              activeIcon: Icon(LucideIcons.phone, size: 24),
+              icon: Icon(AppIcons.phone, size: 24),
+              activeIcon: Icon(AppIcons.phoneFilled, size: 24),
               label: 'Calls',
             ),
             BottomNavigationBarItem(
-              icon: Icon(LucideIcons.users, size: 24),
-              activeIcon: Icon(LucideIcons.users, size: 24),
+              icon: Icon(AppIcons.users, size: 24),
+              activeIcon: Icon(AppIcons.usersFilled, size: 24),
               label: 'Contacts',
             ),
             BottomNavigationBarItem(
-              icon: Icon(LucideIcons.user, size: 24),
-              activeIcon: Icon(LucideIcons.user, size: 24),
+              icon: Icon(AppIcons.user, size: 24),
+              activeIcon: Icon(AppIcons.userFilled, size: 24),
               label: 'Profile',
             ),
           ],
