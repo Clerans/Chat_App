@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
 import 'package:flutter_frontend/app/theme/app_spacing.dart';
 import 'package:flutter_frontend/app/theme/app_typography.dart';
 import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
@@ -84,7 +84,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Row(
                   children: [
                     const Icon(
-                      LucideIcons.search,
+                      AppIcons.search,
                       color: AppColors.darkTextSecondary,
                       size: 20,
                     ),

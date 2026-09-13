@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/custom_avatar.dart';
-import '../../../auth/data/models/user_model.dart';
-import '../../../chat/presentation/providers/chat_provider.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
+import 'package:flutter_frontend/features/auth/data/models/user_model.dart';
+import 'package:flutter_frontend/features/chat/presentation/providers/chat_provider.dart';
 import '../providers/contacts_provider.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
@@ -51,7 +51,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         elevation: 8,
         shape: const CircleBorder(),
         onPressed: () {},
-        child: const Icon(LucideIcons.plus, color: Colors.white, size: 28),
+        child: const Icon(AppIcons.plus, color: Colors.white, size: 28),
       ),
       body: SafeArea(
         child: Column(
@@ -73,12 +73,12 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: AppColors.darkPrimary.withOpacity(0.12),
+                          color: AppColors.darkPrimary.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: const Center(
                           child: Icon(
-                            LucideIcons.user,
+                            AppIcons.user,
                             color: AppColors.darkPrimary,
                             size: 18,
                           ),
@@ -108,7 +108,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                       ),
                       child: const Center(
                         child: Icon(
-                          LucideIcons.refreshCw,
+                          AppIcons.refreshCw,
                           color: AppColors.darkPrimary,
                           size: 18,
                         ),
@@ -132,7 +132,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                 child: Row(
                   children: [
                     const Icon(
-                      LucideIcons.search,
+                      AppIcons.search,
                       color: AppColors.darkTextSecondary,
                       size: 20,
                     ),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/custom_avatar.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
 import '../models/call_model.dart';
 
 class CallsScreen extends StatelessWidget {
@@ -58,13 +58,13 @@ class CallsScreen extends StatelessWidget {
     Color statusColor;
 
     if (call.status == 'outgoing') {
-      statusIcon = LucideIcons.arrowUpRight;
+      statusIcon = AppIcons.arrowUpRight;
       statusColor = AppColors.darkOnline;
     } else if (call.status == 'incoming') {
-      statusIcon = LucideIcons.arrowDownLeft;
+      statusIcon = AppIcons.arrowDownLeft;
       statusColor = AppColors.darkOnline;
     } else {
-      statusIcon = LucideIcons.arrowDownLeft;
+      statusIcon = AppIcons.arrowDownLeft;
       statusColor = AppColors.darkDanger;
     }
 
@@ -109,7 +109,7 @@ class CallsScreen extends StatelessWidget {
           ),
           IconButton(
             icon: Icon(
-              call.type == 'audio' ? LucideIcons.phone : LucideIcons.video,
+              call.type == 'audio' ? AppIcons.phone : AppIcons.video,
               color: AppColors.darkPrimary,
               size: 24,
             ),

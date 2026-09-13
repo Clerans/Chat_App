@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_spacing.dart';
-import '../../app/theme/app_typography.dart';
-import '../../features/chat/data/models/message_model.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/features/chat/data/models/message_model.dart';
 
 class MessageBubbleWidget extends StatelessWidget {
   final MessageModel message;
@@ -66,7 +66,7 @@ class MessageBubbleWidget extends StatelessWidget {
                     width: 220,
                     height: 220,
                     color: AppColors.darkSurface,
-                    child: const Icon(LucideIcons.image, color: AppColors.darkTextSecondary),
+                    child: const Icon(AppIcons.image, color: AppColors.darkTextSecondary),
                   ),
                 ),
               ),
@@ -90,14 +90,14 @@ class MessageBubbleWidget extends StatelessWidget {
                 Text(
                   message.formattedTime,
                   style: TextStyle(
-                    color: isMe ? Colors.white.withOpacity(0.7) : AppColors.darkTextSecondary,
+                    color: isMe ? Colors.white.withValues(alpha: 0.7) : AppColors.darkTextSecondary,
                     fontSize: 10,
                   ),
                 ),
                 if (isMe) ...[
                   const SizedBox(width: 4),
                   const Icon(
-                    LucideIcons.checkCheck,
+                    AppIcons.checkCheck,
                     size: 15,
                     color: AppColors.readTick,
                   ),

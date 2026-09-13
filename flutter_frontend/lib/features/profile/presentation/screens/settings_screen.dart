@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -24,7 +24,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: AppColors.darkText),
+          icon: const Icon(AppIcons.arrowLeft, color: AppColors.darkText),
           onPressed: () => context.pop(),
         ),
         title: const Text(
@@ -50,13 +50,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildSettingsItem(
-                      icon: LucideIcons.user,
+                      icon: AppIcons.user,
                       title: 'Account',
                       onTap: () {},
                     ),
                     const Divider(color: AppColors.darkBorder, height: 1),
                     _buildSettingsItem(
-                      icon: LucideIcons.bell,
+                      icon: AppIcons.bell,
                       title: 'Notifications',
                       isSwitch: true,
                       switchValue: _notifications,
@@ -66,7 +66,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(color: AppColors.darkBorder, height: 1),
                     _buildSettingsItem(
-                      icon: LucideIcons.lock,
+                      icon: AppIcons.lock,
                       title: 'Privacy',
                       onTap: () {},
                     ),
@@ -84,13 +84,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildSettingsItem(
-                      icon: LucideIcons.helpCircle,
+                      icon: AppIcons.helpCircle,
                       title: 'Help',
                       onTap: () {},
                     ),
                     const Divider(color: AppColors.darkBorder, height: 1),
                     _buildSettingsItem(
-                      icon: LucideIcons.logOut,
+                      icon: AppIcons.logOut,
                       title: 'Logout',
                       isDanger: true,
                       onTap: () async {
@@ -135,7 +135,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: isDanger
-                          ? AppColors.darkDanger.withOpacity(0.12)
+                          ? AppColors.darkDanger.withValues(alpha: 0.12)
                           : AppColors.darkBackground,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusS),
                     ),
@@ -168,7 +168,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 )
               else
                 const Icon(
-                  LucideIcons.chevronRight,
+                  AppIcons.chevronRight,
                   color: AppColors.darkTextSecondary,
                   size: 20,
                 ),
