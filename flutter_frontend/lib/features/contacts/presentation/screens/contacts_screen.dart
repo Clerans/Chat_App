@@ -73,7 +73,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: AppColors.darkPrimary.withOpacity(0.12),
+                          color: AppColors.darkPrimary.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: const Center(
