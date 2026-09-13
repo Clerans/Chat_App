@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/socket_service.dart';
-import '../../../../core/storage/secure_storage_service.dart';
-import '../../data/models/user_model.dart';
-import '../../data/repositories/auth_repository.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_frontend/core/network/api_client.dart';
+import 'package:flutter_frontend/core/network/socket_service.dart';
+import 'package:flutter_frontend/core/storage/secure_storage_service.dart';
+import 'package:flutter_frontend/features/auth/data/models/user_model.dart';
+import 'package:flutter_frontend/features/auth/data/repositories/auth_repository.dart';
 
 class AuthState {
   final UserModel? user;

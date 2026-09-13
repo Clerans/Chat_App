@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/network/socket_service.dart';
-import '../../auth/presentation/providers/auth_provider.dart';
-import '../data/models/chat_model.dart';
-import '../data/models/message_model.dart';
-import '../data/repositories/chat_repository.dart';
+import 'package:flutter_frontend/core/network/socket_service.dart';
+import 'package:flutter_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:flutter_frontend/features/chat/data/models/chat_model.dart';
+import 'package:flutter_frontend/features/chat/data/models/message_model.dart';
+import 'package:flutter_frontend/features/chat/data/repositories/chat_repository.dart';
 
 class ChatState {
   final List<ChatModel> chats;
