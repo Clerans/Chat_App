@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/custom_button.dart';
-import '../../../../shared/widgets/custom_input.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/shared/widgets/custom_button.dart';
+import 'package:flutter_frontend/shared/widgets/custom_input.dart';
 import '../providers/auth_provider.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -95,7 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       child: const Center(
                         child: Icon(
-                          LucideIcons.arrowLeft,
+                          AppIcons.arrowLeft,
                           color: AppColors.darkText,
                           size: 20,
                         ),
@@ -132,7 +132,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 placeholder: 'John Doe',
                 controller: _nameController,
                 leftIcon: const Icon(
-                  LucideIcons.user,
+                  AppIcons.user,
                   color: AppColors.darkTextSecondary,
                   size: 20,
                 ),
@@ -157,7 +157,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 leftIcon: const Icon(
-                  LucideIcons.mail,
+                  AppIcons.mail,
                   color: AppColors.darkTextSecondary,
                   size: 20,
                 ),
@@ -182,12 +182,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 controller: _passwordController,
                 obscureText: !_showPassword,
                 leftIcon: const Icon(
-                  LucideIcons.lock,
+                  AppIcons.lock,
                   color: AppColors.darkTextSecondary,
                   size: 20,
                 ),
                 rightIcon: Icon(
-                  _showPassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                  _showPassword ? AppIcons.eyeOff : AppIcons.eye,
                   color: AppColors.darkTextSecondary,
                   size: 20,
                 ),
@@ -297,7 +297,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   const SizedBox(width: AppSpacing.m),
                   _socialCircleButton(
                     child: const Icon(
-                      LucideIcons.moreHorizontal,
+                      AppIcons.moreHorizontal,
                       color: AppColors.darkTextSecondary,
                       size: 20,
                     ),
