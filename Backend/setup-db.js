@@ -29,12 +29,25 @@ async function setupDatabase() {
     await appDbClient.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
-        name VARCHAR(100),
-        email VARCHAR(255) UNIQUE NOT NULL,
-        password TEXT NOT NULL,
+        firebase_uid VARCHAR(128) UNIQUE,
+        phone_number VARCHAR(32) UNIQUE,
+        name VARCHAR(100) NOT NULL DEFAULT 'User',
+        email VARCHAR(255) UNIQUE,
+        password TEXT,
         profile_image TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        last_seen TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
+    `);
+
+    // Ensure columns exist on existing databases
+    await appDbClient.query(`
+      ALTER TABLE users 
+      ADD COLUMN IF NOT EXISTS firebase_uid VARCHAR(128) UNIQUE,
+      ADD COLUMN IF NOT EXISTS phone_number VARCHAR(32) UNIQUE,
+      ADD COLUMN IF NOT EXISTS last_seen TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
     `);
 
     // 2. Create chats table
@@ -42,8 +55,10 @@ async function setupDatabase() {
     await appDbClient.query(`
       CREATE TABLE IF NOT EXISTS chats (
         id SERIAL PRIMARY KEY,
+        name VARCHAR(100),
         is_group BOOLEAN DEFAULT FALSE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
     `);
 
@@ -53,6 +68,7 @@ async function setupDatabase() {
       CREATE TABLE IF NOT EXISTS chat_members (
         chat_id INT REFERENCES chats(id) ON DELETE CASCADE,
         user_id INT REFERENCES users(id) ON DELETE CASCADE,
+        joined_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (chat_id, user_id)
       );
     `);
@@ -65,31 +81,33 @@ async function setupDatabase() {
         chat_id INT REFERENCES chats(id) ON DELETE CASCADE,
         sender_id INT REFERENCES users(id) ON DELETE CASCADE,
         content TEXT,
-        message_type TEXT DEFAULT 'text',
+        message_type VARCHAR(32) DEFAULT 'text',
         file_url TEXT,
+        status VARCHAR(20) DEFAULT 'sent',
         is_read BOOLEAN DEFAULT FALSE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
     `);
 
-    // Ensure existing databases get the is_read column
+    // Ensure existing databases get missing columns
     await appDbClient.query(`
-      ALTER TABLE messages ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;
+      ALTER TABLE messages 
+      ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'sent',
+      ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;
     `);
 
-    // 5. Create otp_verifications table
-    console.log('Checking/creating "otp_verifications" table...');
+    // 5. Create indexes
+    console.log('Checking/creating indexes...');
     await appDbClient.query(`
-      CREATE TABLE IF NOT EXISTS otp_verifications (
-        id SERIAL PRIMARY KEY,
-        email VARCHAR(255) NOT NULL,
-        code VARCHAR(6) NOT NULL,
-        expires_at TIMESTAMP NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
+      CREATE INDEX IF NOT EXISTS idx_users_firebase_uid ON users(firebase_uid);
+      CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone_number);
+      CREATE INDEX IF NOT EXISTS idx_chat_members_user ON chat_members(user_id);
+      CREATE INDEX IF NOT EXISTS idx_chat_members_chat ON chat_members(chat_id);
+      CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON messages(chat_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_messages_sender ON messages(sender_id);
     `);
 
-    console.log('Database tables verified/created successfully!');
+    console.log('Database tables and indexes verified/created successfully!');
   } catch (error) {
     console.error('Error verifying/creating tables:', error);
     process.exit(1);

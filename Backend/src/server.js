@@ -1,39 +1,106 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const http = require('http');
-const { Server } = require("socket.io");
+const { Server } = require('socket.io');
 const path = require('path');
 require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const messageRoutes = require('./routes/messageRoutes');
+const pool = require('./config/db');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-    cors: {
-        origin: '*',
-    }
+
+// 1. Security Headers & Rate Limiting
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 300, // Limit each IP to 300 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Too many requests, please try again later.',
+    },
+  },
 });
+app.use('/api/', limiter);
 
-require('./socket/socket')(io);
+// 2. CORS & Parsing
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-app.use(cors());
-app.use(express.json());
-
-// Serve uploads
+// 3. Static Uploads Serving
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// 4. API Endpoints
 app.use('/api/auth', authRoutes);
 app.use('/api/chats', chatRoutes);
 app.use('/api/messages', messageRoutes);
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// Health Check
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'healthy', timestamp: new Date().toISOString() });
+});
 
-const pool = require("./config/db");
+// 5. Global Error Handling Middleware
+app.use((err, req, res, next) => {
+  console.error('Unhandled Server Error:', err);
+  if (err.message && err.message.startsWith('INVALID_FILE_TYPE')) {
+    return res.status(400).json({
+      success: false,
+      error: { code: 'INVALID_FILE_TYPE', message: err.message },
+    });
+  }
+  res.status(500).json({
+    success: false,
+    error: {
+      code: 'INTERNAL_SERVER_ERROR',
+      message: process.env.NODE_ENV === 'production' ? 'An unexpected error occurred' : err.message,
+    },
+  });
+});
+
+// 6. Realtime Socket.IO Setup
+const io = new Server(server, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST'],
+  },
+  pingTimeout: 60000,
+  pingInterval: 25000,
+});
+
+require('./socket/socket')(io);
+
+// 7. Server Initialization
+const PORT = process.env.PORT || 5001;
+
+server.listen(PORT, () => {
+  console.log(`🚀 Production-Ready API & Socket.IO server running on port ${PORT}`);
+});
 
 pool.connect()
-    .then(() => console.log("Database Connected Successfully"))
-    .catch(err => console.error("DB Connection Failed:", err));
+  .then((client) => {
+    console.log('✅ PostgreSQL Database connected successfully');
+    client.release();
+  })
+  .catch((err) => {
+    console.error('❌ Database Connection Failed:', err);
+  });
+
+module.exports = { app, server, io };
