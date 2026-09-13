@@ -12,14 +12,15 @@ class AuthRepository {
     String? email,
     String? profileImage,
   }) async {
+    final Map<String, dynamic> payload = {};
+    if (name != null && name.isNotEmpty) payload['name'] = name;
+    if (phoneNumber != null && phoneNumber.isNotEmpty) payload['phoneNumber'] = phoneNumber;
+    if (email != null && email.isNotEmpty) payload['email'] = email;
+    if (profileImage != null && profileImage.isNotEmpty) payload['profileImage'] = profileImage;
+
     final response = await _apiClient.dio.post(
       ApiConstants.syncUser,
-      data: {
-        if (name != null && name.isNotEmpty) 'name': name,
-        if (phoneNumber != null && phoneNumber.isNotEmpty) 'phoneNumber': phoneNumber,
-        if (email != null && email.isNotEmpty) 'email': email,
-        if (profileImage != null && profileImage.isNotEmpty) 'profileImage': profileImage,
-      },
+      data: payload,
     );
 
     if (response.data != null && response.data['user'] != null) {
@@ -47,17 +48,18 @@ class AuthRepository {
   }
 
   Future<UserModel> updateProfile({String? name, String? imagePath}) async {
+    final Map<String, dynamic> payload = {};
+    if (name != null && name.isNotEmpty) {
+      payload['name'] = name;
+    }
+
     dynamic data;
     if (imagePath != null && imagePath.isNotEmpty) {
       final fileName = imagePath.split('/').last;
-      data = FormData.fromMap({
-        if (name != null) 'name': name,
-        'profile_image': await MultipartFile.fromFile(imagePath, filename: fileName),
-      });
+      payload['profile_image'] = await MultipartFile.fromFile(imagePath, filename: fileName);
+      data = FormData.fromMap(payload);
     } else {
-      data = {
-        if (name != null) 'name': name,
-      };
+      data = payload;
     }
 
     final response = await _apiClient.dio.put(

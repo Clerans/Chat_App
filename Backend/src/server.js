@@ -33,7 +33,9 @@ const limiter = rateLimit({
     },
   },
 });
-app.use('/api/', limiter);
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api/', limiter);
+}
 
 // 2. CORS & Parsing
 app.use(cors({
@@ -87,16 +89,20 @@ const io = new Server(server, {
 
 require('./socket/socket')(io);
 
-// 7. Server Initialization
+// 7. Server Initialization (avoid binding port when imported during automated tests)
 const PORT = process.env.PORT || 5001;
 
-server.listen(PORT, () => {
-  console.log(`🚀 Production-Ready API & Socket.IO server running on port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  server.listen(PORT, () => {
+    console.log(`🚀 Production-Ready API & Socket.IO server running on port ${PORT}`);
+  });
+}
 
 pool.connect()
   .then((client) => {
-    console.log('✅ PostgreSQL Database connected successfully');
+    if (process.env.NODE_ENV !== 'test') {
+      console.log('✅ PostgreSQL Database connected successfully');
+    }
     client.release();
   })
   .catch((err) => {

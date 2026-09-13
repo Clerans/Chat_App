@@ -35,10 +35,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.darkDanger),
             onPressed: () async {
+              final router = GoRouter.of(context);
               Navigator.pop(dialogCtx);
               await ref.read(authProvider.notifier).logout();
-              if (context.mounted) {
-                context.go('/login');
+              if (mounted) {
+                router.go('/login');
               }
             },
             child: const Text('Log Out', style: TextStyle(color: Colors.white)),

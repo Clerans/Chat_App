@@ -30,14 +30,20 @@ async function runMigration() {
       ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
     `);
 
-    // 4. Ensure messages table has status column
+    // 4. Ensure chat_members has joined_at
+    await client.query(`
+      ALTER TABLE chat_members
+      ADD COLUMN IF NOT EXISTS joined_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+    `);
+
+    // 5. Ensure messages table has status column
     await client.query(`
       ALTER TABLE messages 
       ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'sent',
       ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;
     `);
 
-    // 5. Create performance and lookup indexes
+    // 6. Create performance and lookup indexes
     await client.query(`
       CREATE INDEX IF NOT EXISTS idx_users_firebase_uid ON users(firebase_uid);
       CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone_number);
