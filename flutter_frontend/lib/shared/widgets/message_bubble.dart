@@ -90,7 +90,7 @@ class MessageBubbleWidget extends StatelessWidget {
                 Text(
                   message.formattedTime,
                   style: TextStyle(
-                    color: isMe ? Colors.white.withOpacity(0.7) : AppColors.darkTextSecondary,
+                    color: isMe ? Colors.white.withValues(alpha: 0.7) : AppColors.darkTextSecondary,
                     fontSize: 10,
                   ),
                 ),
