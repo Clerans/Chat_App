@@ -75,7 +75,7 @@ class _CallScreenState extends State<CallScreen> {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
-                color: const Color(0xFF0B141F).withOpacity(0.85),
+                color: const Color(0xFF0B141F).withValues(alpha: 0.85),
               ),
             ),
           ),
@@ -121,7 +121,7 @@ class _CallScreenState extends State<CallScreen> {
                         border: Border.all(color: AppColors.darkPrimary, width: 2),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.darkPrimary.withOpacity(0.5),
+                            color: AppColors.darkPrimary.withValues(alpha: 0.5),
                             blurRadius: 25,
                             spreadRadius: 2,
                           ),
@@ -222,7 +222,7 @@ class _CallScreenState extends State<CallScreen> {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.darkDanger.withOpacity(0.4),
+                                color: AppColors.darkDanger.withValues(alpha: 0.4),
                                 blurRadius: 15,
                                 offset: const Offset(0, 4),
                               ),
@@ -264,7 +264,7 @@ class _CallScreenState extends State<CallScreen> {
         width: 64,
         height: 64,
         decoration: BoxDecoration(
-          color: isActive ? Colors.white : Colors.white.withOpacity(0.15),
+          color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.15),
           shape: BoxShape.circle,
         ),
         child: Center(
