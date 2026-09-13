@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+
+class AppIcons {
+  static const IconData messageSquare = Icons.chat_bubble_outline_rounded;
+  static const IconData messageSquareFilled = Icons.chat_bubble_rounded;
+  static const IconData phone = Icons.phone_outlined;
+  static const IconData phoneFilled = Icons.phone_rounded;
+  static const IconData users = Icons.people_outline_rounded;
+  static const IconData usersFilled = Icons.people_rounded;
+  static const IconData user = Icons.person_outline_rounded;
+  static const IconData userFilled = Icons.person_rounded;
+  static const IconData mail = Icons.mail_outline_rounded;
+  static const IconData lock = Icons.lock_outline_rounded;
+  static const IconData eye = Icons.visibility_outlined;
+  static const IconData eyeOff = Icons.visibility_off_outlined;
+  static const IconData arrowLeft = Icons.arrow_back_rounded;
+  static const IconData moreHorizontal = Icons.more_horiz_rounded;
+  static const IconData moreVertical = Icons.more_vert_rounded;
+  static const IconData check = Icons.check_rounded;
+  static const IconData checkCheck = Icons.done_all_rounded;
+  static const IconData search = Icons.search_rounded;
+  static const IconData smile = Icons.sentiment_satisfied_alt_rounded;
+  static const IconData paperclip = Icons.attach_file_rounded;
+  static const IconData camera = Icons.camera_alt_outlined;
+  static const IconData mic = Icons.mic_rounded;
+  static const IconData micOff = Icons.mic_off_rounded;
+  static const IconData send = Icons.send_rounded;
+  static const IconData video = Icons.videocam_outlined;
+  static const IconData videoOff = Icons.videocam_off_outlined;
+  static const IconData volume2 = Icons.volume_up_rounded;
+  static const IconData arrowUpRight = Icons.arrow_outward_rounded;
+  static const IconData arrowDownLeft = Icons.call_received_rounded;
+  static const IconData plus = Icons.add_rounded;
+  static const IconData refreshCw = Icons.refresh_rounded;
+  static const IconData key = Icons.key_rounded;
+  static const IconData bell = Icons.notifications_outlined;
+  static const IconData globe = Icons.language_rounded;
+  static const IconData helpCircle = Icons.help_outline_rounded;
+  static const IconData logOut = Icons.logout_rounded;
+  static const IconData chevronRight = Icons.chevron_right_rounded;
+  static const IconData edit2 = Icons.edit_outlined;
+  static const IconData image = Icons.image_outlined;
+}
