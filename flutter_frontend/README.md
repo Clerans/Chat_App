@@ -106,9 +106,11 @@ flutter test
 ```
 
 ### 3. Launch Development Server
-- **Android**:
+- **Android Emulator / Device**:
   ```bash
-  flutter run -d android
+  flutter run -d emulator-5554
+  # or target any running Android device:
+  flutter run
   ```
 - **iOS (macOS only)**:
   ```bash
