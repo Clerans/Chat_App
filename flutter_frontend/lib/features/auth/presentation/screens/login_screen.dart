@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/custom_button.dart';
-import '../../../../shared/widgets/custom_input.dart';
+import 'package:flutter_frontend/app/theme/app_colors.dart';
+import 'package:flutter_frontend/app/theme/app_icons.dart';
+import 'package:flutter_frontend/app/theme/app_spacing.dart';
+import 'package:flutter_frontend/app/theme/app_typography.dart';
+import 'package:flutter_frontend/shared/widgets/custom_button.dart';
+import 'package:flutter_frontend/shared/widgets/custom_input.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -82,7 +82,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   child: const Center(
                     child: Icon(
-                      LucideIcons.messageSquare,
+                      AppIcons.messageSquareFilled,
                       color: Colors.white,
                       size: 36,
                     ),
@@ -114,7 +114,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   leftIcon: const Icon(
-                    LucideIcons.mail,
+                    AppIcons.mail,
                     color: AppColors.darkTextSecondary,
                     size: 20,
                   ),
@@ -159,12 +159,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: _passwordController,
                   obscureText: !_showPassword,
                   leftIcon: const Icon(
-                    LucideIcons.lock,
+                    AppIcons.lock,
                     color: AppColors.darkTextSecondary,
                     size: 20,
                   ),
                   rightIcon: Icon(
-                    _showPassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                    _showPassword ? AppIcons.eyeOff : AppIcons.eye,
                     color: AppColors.darkTextSecondary,
                     size: 20,
                   ),

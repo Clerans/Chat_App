@@ -10,6 +10,7 @@ import 'package:flutter_frontend/app/theme/app_typography.dart';
 import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
 import 'package:flutter_frontend/shared/widgets/message_bubble.dart';
 import 'package:flutter_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:flutter_frontend/features/chat/data/models/chat_model.dart';
 import 'package:flutter_frontend/features/chat/presentation/providers/chat_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -126,10 +127,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final currentChat = chatState.chats.firstWhere(
       (c) => c.id == widget.chatId,
-      orElse: () => ref.read(chatProvider.notifier).state.chats.firstWhere(
-            (c) => c.id == widget.chatId,
-            orElse: () => throw Exception('Chat not found'),
-          ),
+      orElse: () => ChatModel(
+        id: widget.chatId,
+        name: widget.name,
+        avatar: widget.avatar,
+        message: '',
+        time: '',
+        unread: 0,
+      ),
     );
 
     final messages = currentChat.messages;

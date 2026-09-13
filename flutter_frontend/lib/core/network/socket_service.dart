@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 import '../constants/api_constants.dart';
 
 class SocketService {
   static final SocketService _instance = SocketService._internal();
   factory SocketService() => _instance;
 
-  IO.Socket? _socket;
+  socket_io.Socket? _socket;
   bool _isConnected = false;
 
   SocketService._internal();
@@ -17,7 +17,7 @@ class SocketService {
     if (_socket != null && _isConnected) return;
 
     try {
-      final optionsBuilder = IO.OptionBuilder()
+      final optionsBuilder = socket_io.OptionBuilder()
           .setTransports(['websocket', 'polling'])
           .disableAutoConnect();
 
@@ -25,7 +25,7 @@ class SocketService {
         optionsBuilder.setAuth({'userId': userId});
       }
 
-      _socket = IO.io(ApiConstants.baseUrl, optionsBuilder.build());
+      _socket = socket_io.io(ApiConstants.baseUrl, optionsBuilder.build());
 
       _socket?.onConnect((_) {
         _isConnected = true;
