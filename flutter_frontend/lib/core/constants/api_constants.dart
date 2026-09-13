@@ -5,8 +5,10 @@ class ApiConstants {
   // Default server port
   static const int port = 5001;
 
-  // Primary development LAN IP from React Native project
-  static const String defaultLanIp = '10.160.0.154';
+  // Development host IPs
+  // 10.0.2.2 is the Android Emulator loopback alias to host machine localhost
+  static const String emulatorHost = '10.0.2.2';
+  static const String defaultLanIp = '192.168.8.109';
 
   static String get baseUrl {
     if (kIsWeb) {
@@ -14,10 +16,10 @@ class ApiConstants {
     }
 
     if (Platform.isAndroid) {
-      // In React Native: uses 10.160.0.154 for physical device and default
-      return 'http://$defaultLanIp:$port';
+      // 10.0.2.2 connects directly to host machine localhost:5001 from Android Emulator
+      return 'http://$emulatorHost:$port';
     } else if (Platform.isIOS) {
-      return 'http://$defaultLanIp:$port';
+      return 'http://localhost:$port';
     } else {
       return 'http://localhost:$port';
     }

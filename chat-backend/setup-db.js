@@ -2,62 +2,27 @@ const { Client } = require('pg');
 require('dotenv').config();
 
 async function setupDatabase() {
-  const dbUser = process.env.DB_USER || 'postgres';
-  const dbHost = process.env.DB_HOST || 'localhost';
-  const dbPassword = process.env.DB_PASSWORD || '';
-  const dbPort = process.env.DB_PORT || 5432;
-  const dbName = process.env.DB_NAME || 'chatapp';
+  const isCloud = process.env.DB_SSL === 'true' || Boolean(process.env.DATABASE_URL);
+  const clientConfig = process.env.DATABASE_URL
+    ? {
+        connectionString: process.env.DATABASE_URL,
+        ssl: { rejectUnauthorized: false },
+      }
+    : {
+        user: process.env.DB_USER || 'postgres',
+        host: process.env.DB_HOST || 'localhost',
+        database: process.env.DB_NAME || 'postgres',
+        password: process.env.DB_PASSWORD || '',
+        port: process.env.DB_PORT || 5432,
+        ssl: isCloud ? { rejectUnauthorized: false } : false,
+      };
 
-  console.log(`Connecting to PostgreSQL at ${dbHost}:${dbPort} as user "${dbUser}" to check for database "${dbName}"...`);
-
-  // First connection: connect to 'postgres' system database to check/create the target database
-  const client = new Client({
-    user: dbUser,
-    host: dbHost,
-    database: 'postgres', // connect to default db
-    password: dbPassword,
-    port: dbPort,
-  });
-
-  try {
-    await client.connect();
-    console.log('Connected to PostgreSQL system database.');
-
-    // Check if the database exists
-    const checkDbResult = await client.query(
-      `SELECT 1 FROM pg_database WHERE datname = $1`,
-      [dbName]
-    );
-
-    if (checkDbResult.rowCount === 0) {
-      console.log(`Database "${dbName}" does not exist. Creating database...`);
-      // CREATE DATABASE cannot be run inside a transaction block, pg library handles this fine if run directly
-      await client.query(`CREATE DATABASE "${dbName}"`);
-      console.log(`Database "${dbName}" created successfully!`);
-    } else {
-      console.log(`Database "${dbName}" already exists.`);
-    }
-  } catch (error) {
-    console.error('Error during database checking/creation:', error);
-    process.exit(1);
-  } finally {
-    await client.end();
-  }
-
-  console.log(`Connecting to the database "${dbName}" to verify/create tables...`);
-
-  // Second connection: connect to the newly created/existing 'chatapp' database to run DDL
-  const appDbClient = new Client({
-    user: dbUser,
-    host: dbHost,
-    database: dbName,
-    password: dbPassword,
-    port: dbPort,
-  });
+  console.log(`Connecting to PostgreSQL database (${process.env.DB_HOST || 'via DATABASE_URL'})...`);
+  const appDbClient = new Client(clientConfig);
 
   try {
     await appDbClient.connect();
-    console.log(`Connected to "${dbName}" database.`);
+    console.log('Connected to PostgreSQL successfully.');
 
     // 1. Create users table
     console.log('Checking/creating "users" table...');
