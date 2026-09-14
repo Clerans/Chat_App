@@ -45,7 +45,7 @@ module.exports = async (req, res, next) => {
       // In development/test mock mode: allow dev token if explicitly prefixed
       if (process.env.NODE_ENV !== 'production' && token.startsWith('mock_token_')) {
         firebaseUid = token.replace('mock_token_', 'firebase_');
-        phoneNumber = '+15555550100';
+        phoneNumber = null;
         email = `${firebaseUid}@test.local`;
         name = 'Test User';
       } else {

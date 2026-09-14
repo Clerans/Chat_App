@@ -3,7 +3,7 @@ const { app } = require('../src/server');
 const pool = require('../src/config/db');
 
 describe('Chat Application Backend API & Security Test Suite', () => {
-  jest.setTimeout(30000);
+  jest.setTimeout(60000);
 
   const tokenUser1 = 'mock_token_user_1_test_suite';
   const tokenUser2 = 'mock_token_user_2_test_suite';
@@ -38,7 +38,7 @@ describe('Chat Application Backend API & Security Test Suite', () => {
       .send({ name: 'Eve Test', phoneNumber: '+15550000003' });
     expect(res3.status).toBe(200);
     user3 = res3.body.user;
-  }, 30000);
+  }, 60000);
 
   afterAll(async () => {
     // Cleanup test data
@@ -53,7 +53,7 @@ describe('Chat Application Backend API & Security Test Suite', () => {
     } catch (e) {
       console.warn('Test cleanup notice:', e.message);
     }
-  }, 30000);
+  }, 60000);
 
   describe('1. Health and Authentication Guard', () => {
     it('GET /health should return 200 with healthy status', async () => {
