@@ -17,21 +17,30 @@ class AppColors {
   static const Color lightDanger = Color(0xFFEF4444);
   static const Color lightOnline = Color(0xFF10B981);
 
-  // Dark Theme Colors (Default)
-  static const Color darkPrimary = Color(0xFF2F6BFF);
-  static const Color darkSecondary = Color(0xFF2563EB);
+  // Dark Theme Colors (Default Executive Obsidian)
   static const Color darkBackground = Color(0xFF0B141F);
   static const Color darkSurface = Color(0xFF151E29);
+  static const Color darkSurfaceElevated = Color(0xFF1C2736);
+  static const Color darkPrimary = Color(0xFF2F6BFF);
+  static const Color darkPrimaryStrong = Color(0xFF1E52D8);
+  static const Color darkSecondary = Color(0xFF2563EB);
   static const Color darkText = Color(0xFFFFFFFF);
   static const Color darkTextSecondary = Color(0xFF94A3B8);
+  static const Color darkTextMuted = Color(0xFF64748B);
   static const Color darkBorder = Color(0xFF1E293B);
   static const Color darkInputBackground = Color(0xFF151E29);
   static const Color darkBubbleSent = Color(0xFF2F6BFF);
-  static const Color darkBubbleReceived = Color(0xCC151E29); // rgba(21, 30, 41, 0.8)
+  static const Color darkBubbleReceived = Color(0xCC151E29);
   static const Color darkHeaderBackground = Color(0xFF0B141F);
   static const Color darkHeaderText = Color(0xFFFFFFFF);
   static const Color darkDanger = Color(0xFFEF4444);
   static const Color darkOnline = Color(0xFF10B981);
-  static const Color darkGlass = Color(0xB3151E29); // rgba(21, 30, 41, 0.7)
-  static const Color readTick = Color(0xFF34B7F1);
+  static const Color darkGlass = Color(0xB3151E29);
+
+  // Semantic State Colors
+  static const Color success = Color(0xFF10B981);
+  static const Color danger = Color(0xFFEF4444);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color info = Color(0xFF38BDF8);
+  static const Color readTick = Color(0xFF38BDF8);
 }

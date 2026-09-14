@@ -6,6 +6,7 @@ import '../../app/theme/app_typography.dart';
 class CustomInput extends StatefulWidget {
   final String? label;
   final String? placeholder;
+  final String? errorText;
   final TextEditingController? controller;
   final String? value;
   final ValueChanged<String>? onChanged;
@@ -21,6 +22,7 @@ class CustomInput extends StatefulWidget {
     super.key,
     this.label,
     this.placeholder,
+    this.errorText,
     this.controller,
     this.value,
     this.onChanged,
@@ -96,13 +98,18 @@ class _CustomInputState extends State<CustomInput> {
             color: AppColors.darkInputBackground,
             borderRadius: BorderRadius.circular(AppSpacing.radiusM),
             border: Border.all(
-              color: _isFocused ? AppColors.darkPrimary : AppColors.darkBorder,
-              width: _isFocused ? 1.5 : 1.0,
+              color: widget.errorText != null && widget.errorText!.isNotEmpty
+                  ? AppColors.danger
+                  : (_isFocused ? AppColors.darkPrimary : AppColors.darkBorder),
+              width: _isFocused || (widget.errorText != null && widget.errorText!.isNotEmpty) ? 1.5 : 1.0,
             ),
             boxShadow: _isFocused
                 ? [
                     BoxShadow(
-                      color: AppColors.darkPrimary.withValues(alpha: 0.25),
+                      color: (widget.errorText != null && widget.errorText!.isNotEmpty
+                              ? AppColors.danger
+                              : AppColors.darkPrimary)
+                          .withValues(alpha: 0.25),
                       blurRadius: 10,
                       offset: const Offset(0, 0),
                     ),
@@ -150,6 +157,19 @@ class _CustomInputState extends State<CustomInput> {
             ],
           ),
         ),
+        if (widget.errorText != null && widget.errorText!.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(left: AppSpacing.xs, top: AppSpacing.xs),
+            child: Text(
+              widget.errorText!,
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontSize: AppTypography.sizeXs,
+                fontWeight: AppTypography.medium,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

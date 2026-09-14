@@ -6,6 +6,8 @@ import 'package:flutter_frontend/app/theme/app_icons.dart';
 import 'package:flutter_frontend/app/theme/app_spacing.dart';
 import 'package:flutter_frontend/app/theme/app_typography.dart';
 import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
+import 'package:flutter_frontend/shared/widgets/empty_state_widget.dart';
+import 'package:flutter_frontend/shared/widgets/loading_skeleton.dart';
 import 'package:flutter_frontend/features/auth/data/models/user_model.dart';
 import 'package:flutter_frontend/features/chat/presentation/providers/chat_provider.dart';
 import '../providers/contacts_provider.dart';
@@ -177,21 +179,19 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
 
             // Contact List with Sections
             Expanded(
-              child: contactsState.isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.darkPrimary,
-                      ),
-                    )
+              child: contactsState.isLoading && sortedKeys.isEmpty
+                  ? const LoadingSkeletonList(count: 6)
                   : sortedKeys.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'No contacts found',
-                            style: TextStyle(
-                              color: AppColors.darkTextSecondary,
-                              fontSize: AppTypography.sizeM,
-                            ),
-                          ),
+                      ? EmptyStateWidget(
+                          icon: AppIcons.users,
+                          title: 'No Contacts Found',
+                          description: _searchController.text.isNotEmpty
+                              ? 'No users matching "${_searchController.text}"'
+                              : 'No other registered users in the network yet.',
+                          buttonText: 'Refresh',
+                          onButtonPressed: () {
+                            ref.read(contactsProvider.notifier).fetchContacts();
+                          },
                         )
                       : RefreshIndicator(
                           color: AppColors.darkPrimary,

@@ -101,7 +101,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     _buildSettingsItem(
                       icon: AppIcons.lock,
                       title: 'Privacy & Security',
-                      subtitle: 'End-to-end encryption active',
+                      subtitle: 'Encrypted TLS Connection & Token Auth',
                       onTap: () {},
                     ),
                   ],

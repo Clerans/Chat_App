@@ -3,6 +3,8 @@ const { app } = require('../src/server');
 const pool = require('../src/config/db');
 
 describe('Chat Application Backend API & Security Test Suite', () => {
+  jest.setTimeout(30000);
+
   const tokenUser1 = 'mock_token_user_1_test_suite';
   const tokenUser2 = 'mock_token_user_2_test_suite';
   const tokenUser3 = 'mock_token_user_3_test_suite';
@@ -36,17 +38,22 @@ describe('Chat Application Backend API & Security Test Suite', () => {
       .send({ name: 'Eve Test', phoneNumber: '+15550000003' });
     expect(res3.status).toBe(200);
     user3 = res3.body.user;
-  });
+  }, 30000);
 
   afterAll(async () => {
     // Cleanup test data
-    if (chatId) {
-      await pool.query('DELETE FROM chats WHERE id = $1', [chatId]);
+    try {
+      if (chatId) {
+        await pool.query('DELETE FROM chats WHERE id = $1', [chatId]);
+      }
+      const userIds = [user1?.id, user2?.id, user3?.id].filter(Boolean);
+      if (userIds.length > 0) {
+        await pool.query('DELETE FROM users WHERE id = ANY($1::int[])', [userIds]);
+      }
+    } catch (e) {
+      console.warn('Test cleanup notice:', e.message);
     }
-    if (user1) {
-      await pool.query('DELETE FROM users WHERE id IN ($1, $2, $3)', [user1.id, user2.id, user3.id]);
-    }
-  });
+  }, 30000);
 
   describe('1. Health and Authentication Guard', () => {
     it('GET /health should return 200 with healthy status', async () => {

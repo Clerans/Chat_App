@@ -6,8 +6,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../shared/widgets/custom_button.dart';
-import '../../../../shared/widgets/custom_input.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/otp_cell_input.dart';
 
 class OTPScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
@@ -26,7 +26,7 @@ class OTPScreen extends ConsumerStatefulWidget {
 }
 
 class _OTPScreenState extends ConsumerState<OTPScreen> {
-  final TextEditingController _codeController = TextEditingController();
+  String _enteredCode = '';
   bool _isLoading = false;
   int _countdown = 60;
   Timer? _timer;
@@ -52,12 +52,11 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _codeController.dispose();
     super.dispose();
   }
 
-  Future<void> _handleVerify() async {
-    final code = _codeController.text.trim();
+  Future<void> _handleVerify([String? codeToVerify]) async {
+    final code = (codeToVerify ?? _enteredCode).trim();
     if (code.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -73,6 +72,7 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
     final success = await ref.read(authProvider.notifier).verifyOtpAndLogin(
           smsCode: code,
           displayName: widget.name,
+          isRegister: widget.isRegister,
         );
 
     setState(() => _isLoading = false);
@@ -91,7 +91,7 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
   }
 
   Future<void> _handleResendCode() async {
-    if (_countdown > 0) return;
+    if (_countdown > 0 || _isLoading) return;
 
     setState(() => _isLoading = true);
     final sent = await ref.read(authProvider.notifier).sendPhoneOtp(widget.phoneNumber);
@@ -101,11 +101,11 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
       _startCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('A new verification code has been sent to your phone.'),
+          content: Text('A fresh 6-digit code has been sent to your phone.'),
         ),
       );
     } else if (mounted) {
-      final error = ref.read(authProvider).errorMessage ?? 'Failed to resend code.';
+      final error = ref.read(authProvider).errorMessage ?? 'Failed to resend verification code.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
@@ -141,6 +141,13 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.darkPrimary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.darkPrimary.withValues(alpha: 0.25),
+                      blurRadius: 30,
+                      spreadRadius: 5,
+                    ),
+                  ],
                 ),
                 child: const Center(
                   child: Icon(
@@ -160,23 +167,38 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.s),
-              Text(
-                'Enter the 6-digit code sent to\n${widget.phoneNumber}',
+              RichText(
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.darkTextSecondary,
-                  fontSize: AppTypography.sizeM,
-                  height: 1.4,
+                text: TextSpan(
+                  style: const TextStyle(
+                    color: AppColors.darkTextSecondary,
+                    fontSize: AppTypography.sizeM,
+                    height: 1.4,
+                  ),
+                  children: [
+                    const TextSpan(text: 'Enter the 6-digit code sent to\n'),
+                    TextSpan(
+                      text: widget.phoneNumber,
+                      style: const TextStyle(
+                        color: AppColors.darkText,
+                        fontWeight: AppTypography.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
 
-              // 6-digit input
-              CustomInput(
-                placeholder: '• • • • • •',
-                controller: _codeController,
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
+              // 6 individual OTP cells with paste and auto-advance
+              OtpCellInput(
+                length: 6,
+                onChanged: (code) {
+                  _enteredCode = code;
+                },
+                onCompleted: (code) {
+                  _enteredCode = code;
+                  _handleVerify(code);
+                },
               ),
               const SizedBox(height: AppSpacing.xl),
 
@@ -184,7 +206,7 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
               CustomButton(
                 title: _isLoading ? 'Verifying...' : 'Verify & Continue',
                 isLoading: _isLoading,
-                onPressed: _handleVerify,
+                onPressed: () => _handleVerify(),
               ),
               const SizedBox(height: AppSpacing.xl),
 
@@ -215,6 +237,7 @@ class _OTPScreenState extends ConsumerState<OTPScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.xxl),
             ],
           ),
         ),

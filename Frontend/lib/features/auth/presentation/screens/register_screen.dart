@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_frontend/app/theme/app_colors.dart';
-import 'package:flutter_frontend/app/theme/app_icons.dart';
-import 'package:flutter_frontend/app/theme/app_spacing.dart';
-import 'package:flutter_frontend/app/theme/app_typography.dart';
-import 'package:flutter_frontend/shared/widgets/custom_button.dart';
-import 'package:flutter_frontend/shared/widgets/custom_input.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_icons.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../shared/widgets/custom_button.dart';
+import '../../../../shared/widgets/custom_input.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/auth_method_toggle.dart';
+import '../widgets/country_code_picker.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -17,63 +19,129 @@ class RegisterScreen extends ConsumerStatefulWidget {
 }
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+  AuthMethod _selectedMethod = AuthMethod.email;
+
+  // Controllers
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
 
+  Country _selectedCountry = kSupportedCountries[0]; // Default: US (+1)
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   bool _termsAccepted = true;
   bool _isLoading = false;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
 
-  Future<void> _handleRegister() async {
-    final name = _nameController.text.trim();
-    final phone = _phoneController.text.trim();
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
+  }
 
-    if (name.isEmpty || phone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your full name and phone number'),
-          backgroundColor: AppColors.darkDanger,
-        ),
-      );
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.darkDanger,
+      ),
+    );
+  }
+
+  Future<void> _handleEmailRegister() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (name.length < 2) {
+      _showError('Please enter your full name (minimum 2 characters)');
+      return;
+    }
+
+    if (email.isEmpty || !_isValidEmail(email)) {
+      _showError('Please enter a valid email address');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showError('Password must be at least 6 characters long');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _showError('Passwords do not match. Please verify.');
       return;
     }
 
     if (!_termsAccepted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please accept the Terms of Service'),
-          backgroundColor: AppColors.darkDanger,
-        ),
-      );
+      _showError('Please accept the Terms of Service & Privacy Policy');
       return;
     }
 
     setState(() => _isLoading = true);
 
-    final otpSent = await ref.read(authProvider.notifier).sendPhoneOtp(phone);
+    final success = await ref.read(authProvider.notifier).registerWithEmail(
+          name: name,
+          email: email,
+          password: password,
+        );
+
+    setState(() => _isLoading = false);
+
+    if (success && mounted) {
+      context.push('/email-verify', extra: {'email': email});
+    } else if (mounted) {
+      final error = ref.read(authProvider).errorMessage ?? 'Registration failed. Please try again.';
+      _showError(error);
+    }
+  }
+
+  Future<void> _handlePhoneRegister() async {
+    final name = _nameController.text.trim();
+    final rawPhone = _phoneController.text.trim();
+
+    if (name.length < 2) {
+      _showError('Please enter your full name (minimum 2 characters)');
+      return;
+    }
+
+    if (rawPhone.isEmpty || rawPhone.replaceAll(RegExp(r'\D'), '').length < 6) {
+      _showError('Please enter a valid phone number');
+      return;
+    }
+
+    if (!_termsAccepted) {
+      _showError('Please accept the Terms of Service & Privacy Policy');
+      return;
+    }
+
+    final fullPhone = '${_selectedCountry.dialCode}${rawPhone.replaceAll(RegExp(r'^[0\s]+'), '')}';
+
+    setState(() => _isLoading = true);
+
+    final otpSent = await ref.read(authProvider.notifier).sendPhoneOtp(fullPhone);
 
     setState(() => _isLoading = false);
 
     if (otpSent && mounted) {
       context.push('/otp', extra: {
         'name': name,
-        'phoneNumber': phone,
+        'phoneNumber': fullPhone,
         'isRegister': true,
       });
     } else if (mounted) {
       final error = ref.read(authProvider).errorMessage ?? 'Failed to send SMS verification code.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: AppColors.darkDanger,
-        ),
-      );
+      _showError(error);
     }
   }
 
@@ -87,12 +155,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } else if (mounted) {
       final error = ref.read(authProvider).errorMessage;
       if (error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error),
-            backgroundColor: AppColors.darkDanger,
-          ),
-        );
+        _showError(error);
       }
     }
   }
@@ -108,7 +171,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.s),
-              // Header
+              // Header with Back Button
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -141,23 +204,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   const SizedBox(width: 40),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
-
-              // Full Name
-              const Padding(
-                padding: EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.s),
+              const SizedBox(height: AppSpacing.s),
+              const Center(
                 child: Text(
-                  'FULL NAME',
+                  'Join Chat App to connect and message securely',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.darkTextSecondary,
-                    fontSize: AppTypography.sizeXs,
-                    fontWeight: AppTypography.bold,
-                    letterSpacing: 0.5,
+                    fontSize: AppTypography.sizeS,
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.l),
+
+              // Full Name Field (Common to both methods)
               CustomInput(
-                placeholder: 'John Doe',
+                label: 'FULL NAME',
+                placeholder: 'e.g. Sarah Jenkins',
                 controller: _nameController,
                 leftIcon: const Icon(
                   AppIcons.user,
@@ -165,13 +228,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   size: 20,
                 ),
               ),
-              const SizedBox(height: AppSpacing.l),
+              const SizedBox(height: AppSpacing.m),
 
-              // Phone Number
+              // Auth Method Selector (Email / Phone)
               const Padding(
                 padding: EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.s),
                 child: Text(
-                  'PHONE NUMBER',
+                  'REGISTER WITH',
                   style: TextStyle(
                     color: AppColors.darkTextSecondary,
                     fontSize: AppTypography.sizeXs,
@@ -180,30 +243,125 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
               ),
-              CustomInput(
-                placeholder: '+1 555 123 4567',
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                leftIcon: const Icon(
-                  AppIcons.phone,
-                  color: AppColors.darkTextSecondary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s),
-              const Padding(
-                padding: EdgeInsets.only(left: AppSpacing.xs),
-                child: Text(
-                  'We will send a 6-digit SMS verification code to this number.',
-                  style: TextStyle(
-                    color: AppColors.darkTextSecondary,
-                    fontSize: AppTypography.sizeXs,
-                  ),
-                ),
+              AuthMethodToggle(
+                selectedMethod: _selectedMethod,
+                onMethodChanged: (method) {
+                  setState(() => _selectedMethod = method);
+                },
               ),
               const SizedBox(height: AppSpacing.l),
 
-              // Terms and Privacy Checkbox
+              // Conditionally Render Email or Phone Fields
+              if (_selectedMethod == AuthMethod.email) ...[
+                // Email Address
+                CustomInput(
+                  label: 'EMAIL ADDRESS',
+                  placeholder: 'you@example.com',
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  leftIcon: const Icon(
+                    Icons.email_outlined,
+                    color: AppColors.darkTextSecondary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.m),
+
+                // Password
+                CustomInput(
+                  label: 'PASSWORD',
+                  placeholder: 'At least 6 characters',
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  leftIcon: const Icon(
+                    Icons.lock_outline,
+                    color: AppColors.darkTextSecondary,
+                    size: 20,
+                  ),
+                  rightIcon: Icon(
+                    _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    color: AppColors.darkTextSecondary,
+                    size: 20,
+                  ),
+                  onRightIconTap: () {
+                    setState(() => _obscurePassword = !_obscurePassword);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.m),
+
+                // Confirm Password
+                CustomInput(
+                  label: 'CONFIRM PASSWORD',
+                  placeholder: 'Re-enter your password',
+                  controller: _confirmPasswordController,
+                  obscureText: _obscureConfirmPassword,
+                  leftIcon: const Icon(
+                    Icons.lock_reset_outlined,
+                    color: AppColors.darkTextSecondary,
+                    size: 20,
+                  ),
+                  rightIcon: Icon(
+                    _obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    color: AppColors.darkTextSecondary,
+                    size: 20,
+                  ),
+                  onRightIconTap: () {
+                    setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
+                  },
+                ),
+              ] else ...[
+                // Phone Number with Country Picker
+                const Padding(
+                  padding: EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.s),
+                  child: Text(
+                    'PHONE NUMBER',
+                    style: TextStyle(
+                      color: AppColors.darkTextSecondary,
+                      fontSize: AppTypography.sizeXs,
+                      fontWeight: AppTypography.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CountryCodePickerButton(
+                      selectedCountry: _selectedCountry,
+                      onCountrySelected: (country) {
+                        setState(() => _selectedCountry = country);
+                      },
+                    ),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(
+                      child: CustomInput(
+                        placeholder: '555 123 4567',
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        leftIcon: const Icon(
+                          AppIcons.phone,
+                          color: AppColors.darkTextSecondary,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s),
+                const Padding(
+                  padding: EdgeInsets.only(left: AppSpacing.xs),
+                  child: Text(
+                    'We will send a 6-digit SMS verification code to this number.',
+                    style: TextStyle(
+                      color: AppColors.darkTextSecondary,
+                      fontSize: AppTypography.sizeXs,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.l),
+
+              // Terms & Privacy Checkbox
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -242,12 +400,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           TextSpan(text: 'By creating an account, you agree to our \n'),
                           TextSpan(
                             text: 'Terms of Service',
-                            style: TextStyle(color: AppColors.darkPrimary),
+                            style: TextStyle(
+                              color: AppColors.darkPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           TextSpan(text: ' and '),
                           TextSpan(
                             text: 'Privacy Policy',
-                            style: TextStyle(color: AppColors.darkPrimary),
+                            style: TextStyle(
+                              color: AppColors.darkPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -257,11 +421,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
               const SizedBox(height: AppSpacing.xl),
 
-              // Create Account Button
+              // Action Button
               CustomButton(
-                title: _isLoading ? 'Sending SMS Code...' : 'Continue with Phone',
+                title: _isLoading
+                    ? (_selectedMethod == AuthMethod.email ? 'Creating Account...' : 'Sending SMS Code...')
+                    : (_selectedMethod == AuthMethod.email ? 'Create Account' : 'Continue with Phone'),
                 isLoading: _isLoading,
-                onPressed: _handleRegister,
+                onPressed: _selectedMethod == AuthMethod.email ? _handleEmailRegister : _handlePhoneRegister,
               ),
               const SizedBox(height: AppSpacing.l),
 
@@ -315,7 +481,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       const SizedBox(width: AppSpacing.s),
                       const Text(
-                        'Sign up with Google (Gmail)',
+                        'Continue with Google (Gmail)',
                         style: TextStyle(
                           color: AppColors.darkText,
                           fontSize: AppTypography.sizeM,

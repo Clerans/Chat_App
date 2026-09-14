@@ -10,8 +10,19 @@ import 'package:flutter_frontend/core/storage/secure_storage_service.dart';
 import 'package:flutter_frontend/features/auth/data/models/user_model.dart';
 import 'package:flutter_frontend/features/auth/data/repositories/auth_repository.dart';
 
+enum AuthStatus {
+  unknown,
+  initializing,
+  unauthenticated,
+  authenticating,
+  authenticated,
+  emailVerificationRequired,
+  sessionExpired,
+}
+
 class AuthState {
   final UserModel? user;
+  final AuthStatus status;
   final bool isLoading;
   final String? errorMessage;
   final String? verificationId;
@@ -21,6 +32,7 @@ class AuthState {
 
   const AuthState({
     this.user,
+    this.status = AuthStatus.initializing,
     this.isLoading = true,
     this.errorMessage,
     this.verificationId,
@@ -29,10 +41,12 @@ class AuthState {
     this.pendingEmail,
   });
 
-  bool get isAuthenticated => user != null;
+  bool get isAuthenticated => status == AuthStatus.authenticated && user != null;
+  bool get isEmailVerificationRequired => status == AuthStatus.emailVerificationRequired;
 
   AuthState copyWith({
     UserModel? user,
+    AuthStatus? status,
     bool? isLoading,
     String? errorMessage,
     String? verificationId,
@@ -44,6 +58,7 @@ class AuthState {
   }) {
     return AuthState(
       user: clearUser ? null : (user ?? this.user),
+      status: status ?? (clearUser ? AuthStatus.unauthenticated : (user != null ? AuthStatus.authenticated : this.status)),
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       verificationId: verificationId ?? this.verificationId,
@@ -342,10 +357,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return completer.future;
   }
 
-  /// Verify OTP code and complete sign in
+  /// Verify OTP code and complete sign in / registration
   Future<bool> verifyOtpAndLogin({
     required String smsCode,
     String? displayName,
+    bool isRegister = false,
   }) async {
     final verificationId = state.verificationId;
     if (verificationId == null || verificationId.isEmpty) {
@@ -368,6 +384,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
         throw Exception('Firebase user is null after sign in');
       }
 
+      final isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
+
+      // Strict Anti-Accidental-Registration Safeguard for Login Flow
+      if (!isRegister && isNewUser) {
+        debugPrint('⛔ [Auth] New user detected during Login flow. Rejecting login.');
+        await _firebaseAuth.signOut();
+        state = state.copyWith(
+          isLoading: false,
+          status: AuthStatus.unauthenticated,
+          clearUser: true,
+          errorMessage: 'No account exists for this phone number. Please create an account first.',
+        );
+        return false;
+      }
+
       if (displayName != null && displayName.isNotEmpty) {
         await fbUser.updateDisplayName(displayName);
       }
@@ -386,6 +417,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       state = state.copyWith(
         user: user,
+        status: AuthStatus.authenticated,
         isLoading: false,
         clearError: true,
       );

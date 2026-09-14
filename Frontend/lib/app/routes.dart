@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../features/auth/presentation/screens/email_verification_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/otp_screen.dart';
 import '../features/auth/presentation/screens/register_screen.dart';
@@ -22,6 +23,15 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/email-verify',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return EmailVerificationScreen(
+          email: extra['email'] ?? '',
+        );
+      },
     ),
     GoRoute(
       path: '/otp',

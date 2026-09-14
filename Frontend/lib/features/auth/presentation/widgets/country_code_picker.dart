@@ -18,10 +18,10 @@ class Country {
 }
 
 const List<Country> kSupportedCountries = [
-  Country(name: 'United States', dialCode: '+1', flag: '🇺🇸', code: 'US'),
   Country(name: 'Sri Lanka', dialCode: '+94', flag: '🇱🇰', code: 'LK'),
-  Country(name: 'India', dialCode: '+91', flag: '🇮🇳', code: 'IN'),
+  Country(name: 'United States', dialCode: '+1', flag: '🇺🇸', code: 'US'),
   Country(name: 'United Kingdom', dialCode: '+44', flag: '🇬🇧', code: 'GB'),
+  Country(name: 'India', dialCode: '+91', flag: '🇮🇳', code: 'IN'),
   Country(name: 'Canada', dialCode: '+1', flag: '🇨🇦', code: 'CA'),
   Country(name: 'Australia', dialCode: '+61', flag: '🇦🇺', code: 'AU'),
   Country(name: 'United Arab Emirates', dialCode: '+971', flag: '🇦🇪', code: 'AE'),
@@ -86,7 +86,7 @@ class CountryCodePickerButton extends StatelessWidget {
                   Expanded(
                     child: ListView.separated(
                       itemCount: kSupportedCountries.length,
-                      separatorBuilder: (_, __) => const Divider(color: AppColors.darkBorder, height: 1),
+                      separatorBuilder: (_, _) => const Divider(color: AppColors.darkBorder, height: 1),
                       itemBuilder: (context, index) {
                         final country = kSupportedCountries[index];
                         final isSelected = country.code == selectedCountry.code;

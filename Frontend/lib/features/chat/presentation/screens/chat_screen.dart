@@ -260,49 +260,84 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           // Messages List
           Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.only(top: AppSpacing.s, bottom: AppSpacing.m),
-              itemCount: messages.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.l,
-                      vertical: AppSpacing.m,
-                    ),
-                    child: Row(
-                      children: const [
-                        Expanded(child: Divider(color: Color(0x33808080))),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: AppSpacing.m),
-                          child: Text(
-                            'TODAY',
-                            style: TextStyle(
-                              color: AppColors.darkTextSecondary,
-                              fontSize: AppTypography.sizeXs,
-                              fontWeight: AppTypography.medium,
-                              letterSpacing: 1.0,
+            child: messages.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CustomAvatar(
+                            uri: widget.avatar,
+                            name: widget.name,
+                            size: 64,
+                          ),
+                          const SizedBox(height: AppSpacing.m),
+                          Text(
+                            widget.name,
+                            style: const TextStyle(
+                              color: AppColors.darkText,
+                              fontSize: AppTypography.sizeL,
+                              fontWeight: AppTypography.bold,
                             ),
                           ),
-                        ),
-                        Expanded(child: Divider(color: Color(0x33808080))),
-                      ],
+                          const SizedBox(height: AppSpacing.xs),
+                          const Text(
+                            'Say hello to start the conversation!\nEncrypted TLS connection active.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.darkTextSecondary,
+                              fontSize: AppTypography.sizeS,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  );
-                }
+                  )
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.only(top: AppSpacing.s, bottom: AppSpacing.m),
+                    itemCount: messages.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.l,
+                            vertical: AppSpacing.m,
+                          ),
+                          child: Row(
+                            children: const [
+                              Expanded(child: Divider(color: Color(0x33808080))),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: AppSpacing.m),
+                                child: Text(
+                                  'TODAY',
+                                  style: TextStyle(
+                                    color: AppColors.darkTextSecondary,
+                                    fontSize: AppTypography.sizeXs,
+                                    fontWeight: AppTypography.medium,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ),
+                              Expanded(child: Divider(color: Color(0x33808080))),
+                            ],
+                          ),
+                        );
+                      }
 
-                final msg = messages[index - 1];
-                final isMe = currentUser != null && msg.senderId == currentUser.id;
-                return MessageBubbleWidget(
-                  message: msg,
-                  isMe: isMe,
-                  onRetry: () {
-                    ref.read(chatProvider.notifier).retryFailedMessage(widget.chatId, msg);
-                  },
-                );
-              },
-            ),
+                      final msg = messages[index - 1];
+                      final isMe = currentUser != null && msg.senderId == currentUser.id;
+                      return MessageBubbleWidget(
+                        message: msg,
+                        isMe: isMe,
+                        onRetry: () {
+                          ref.read(chatProvider.notifier).retryFailedMessage(widget.chatId, msg);
+                        },
+                      );
+                    },
+                  ),
           ),
 
           // Message Input Bar

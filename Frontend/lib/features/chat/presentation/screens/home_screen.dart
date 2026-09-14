@@ -6,6 +6,9 @@ import 'package:flutter_frontend/app/theme/app_icons.dart';
 import 'package:flutter_frontend/app/theme/app_spacing.dart';
 import 'package:flutter_frontend/app/theme/app_typography.dart';
 import 'package:flutter_frontend/shared/widgets/custom_avatar.dart';
+import 'package:flutter_frontend/shared/widgets/empty_state_widget.dart';
+import 'package:flutter_frontend/shared/widgets/error_state_widget.dart';
+import 'package:flutter_frontend/shared/widgets/loading_skeleton.dart';
 import 'package:flutter_frontend/features/chat/data/models/chat_model.dart';
 import 'package:flutter_frontend/features/chat/presentation/providers/chat_provider.dart';
 
@@ -137,28 +140,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   await ref.read(chatProvider.notifier).fetchChats();
                 },
                 child: chatState.isLoading && chatState.chats.isEmpty
-                    ? const Center(
-                        child: CircularProgressIndicator(color: AppColors.darkPrimary),
-                      )
-                    : filteredChats.isEmpty
-                        ? Center(
-                            child: Text(
-                              _searchQuery.isNotEmpty ? 'No conversations found' : 'No messages yet. Start a chat from Contacts!',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: AppColors.darkTextSecondary,
-                                fontSize: AppTypography.sizeM,
-                              ),
-                            ),
+                    ? const LoadingSkeletonList(count: 7)
+                    : chatState.errorMessage != null && chatState.chats.isEmpty
+                        ? ErrorStateWidget(
+                            title: 'Unable to Load Chats',
+                            message: chatState.errorMessage!,
+                            onRetry: () => ref.read(chatProvider.notifier).fetchChats(),
                           )
-                        : ListView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-                            itemCount: filteredChats.length,
-                            itemBuilder: (context, index) {
-                              final chat = filteredChats[index];
-                              return _buildChatItem(chat);
-                            },
-                          ),
+                        : filteredChats.isEmpty
+                            ? (_searchQuery.isNotEmpty
+                                ? EmptyStateWidget(
+                                    icon: AppIcons.search,
+                                    title: 'No Results Found',
+                                    description: 'No conversations matching "$_searchQuery"',
+                                    buttonText: 'Clear Search',
+                                    onButtonPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                  )
+                                : EmptyStateWidget(
+                                    icon: AppIcons.messageSquare,
+                                    title: 'No Conversations Yet',
+                                    description: 'Start a secure conversation with someone from your contacts.',
+                                    buttonText: 'Find Contacts',
+                                    onButtonPressed: () {
+                                      // Trigger contacts refresh
+                                      ref.read(chatProvider.notifier).fetchChats();
+                                    },
+                                  ))
+                            : ListView.builder(
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+                                itemCount: filteredChats.length,
+                                itemBuilder: (context, index) {
+                                  final chat = filteredChats[index];
+                                  return _buildChatItem(chat);
+                                },
+                              ),
               ),
             ),
           ],
