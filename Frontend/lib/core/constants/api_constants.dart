@@ -2,14 +2,20 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 class ApiConstants {
-  // Default server port
-  static const int port = 5001;
+  // Production Deployed Backend
+  static const String liveServerUrl = 'https://chat-app-4aeu.onrender.com';
+  static const bool useLiveServer = true;
 
-  // Development host IPs
+  // Default local server port & host IPs for development
+  static const int port = 5001;
   static const String emulatorHost = '10.0.2.2';
   static const String defaultLanIp = '192.168.8.109';
 
   static String get baseUrl {
+    if (useLiveServer) {
+      return liveServerUrl;
+    }
+
     if (kIsWeb) {
       return 'http://localhost:$port';
     }

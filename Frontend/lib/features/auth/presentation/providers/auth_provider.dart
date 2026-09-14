@@ -17,6 +17,7 @@ class AuthState {
   final String? verificationId;
   final int? resendToken;
   final String? pendingPhoneNumber;
+  final String? pendingEmail;
 
   const AuthState({
     this.user,
@@ -25,6 +26,7 @@ class AuthState {
     this.verificationId,
     this.resendToken,
     this.pendingPhoneNumber,
+    this.pendingEmail,
   });
 
   bool get isAuthenticated => user != null;
@@ -36,6 +38,7 @@ class AuthState {
     String? verificationId,
     int? resendToken,
     String? pendingPhoneNumber,
+    String? pendingEmail,
     bool clearUser = false,
     bool clearError = false,
   }) {
@@ -46,6 +49,7 @@ class AuthState {
       verificationId: verificationId ?? this.verificationId,
       resendToken: resendToken ?? this.resendToken,
       pendingPhoneNumber: pendingPhoneNumber ?? this.pendingPhoneNumber,
+      pendingEmail: pendingEmail ?? this.pendingEmail,
     );
   }
 }
@@ -102,6 +106,172 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
 
     state = state.copyWith(isLoading: false, clearUser: true);
+  }
+
+  /// Register with Email & Password
+  Future<bool> registerWithEmail({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+
+      final fbUser = userCredential.user;
+      if (fbUser == null) {
+        throw Exception('User creation failed');
+      }
+
+      await fbUser.updateDisplayName(name.trim());
+
+      try {
+        await fbUser.sendEmailVerification();
+      } catch (e) {
+        debugPrint('⚠️ [FirebaseAuth] Failed sending verification email: $e');
+      }
+
+      final token = await fbUser.getIdToken();
+      _apiClient.setAuthToken(token);
+
+      final user = await _repository.syncUserWithBackend(
+        name: name.trim(),
+        email: email.trim(),
+      );
+
+      await SecureStorageService.setItem('userData', jsonEncode(user.toJson()));
+      await _socketService.connect(authToken: token);
+
+      state = state.copyWith(
+        user: user,
+        pendingEmail: email.trim(),
+        isLoading: false,
+        clearError: true,
+      );
+      return true;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('❌ [FirebaseAuth] Register with Email failed: ${e.code} - ${e.message}');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: _mapFirebaseAuthError(e.code, e.message),
+      );
+      return false;
+    } catch (e) {
+      debugPrint('Unexpected error in registerWithEmail: $e');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Registration failed. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Log in with Email & Password
+  Future<bool> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final userCredential = await _firebaseAuth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+
+      final fbUser = userCredential.user;
+      if (fbUser == null) {
+        throw Exception('User sign in failed');
+      }
+
+      final token = await fbUser.getIdToken();
+      _apiClient.setAuthToken(token);
+
+      final user = await _repository.syncUserWithBackend(
+        name: fbUser.displayName ?? email.split('@').first,
+        email: fbUser.email ?? email.trim(),
+      );
+
+      await SecureStorageService.setItem('userData', jsonEncode(user.toJson()));
+      await _socketService.connect(authToken: token);
+
+      state = state.copyWith(
+        user: user,
+        pendingEmail: email.trim(),
+        isLoading: false,
+        clearError: true,
+      );
+      return true;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('❌ [FirebaseAuth] Login with Email failed: ${e.code} - ${e.message}');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: _mapFirebaseAuthError(e.code, e.message),
+      );
+      return false;
+    } catch (e) {
+      debugPrint('Unexpected error in loginWithEmail: $e');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Login failed. Please check your credentials.',
+      );
+      return false;
+    }
+  }
+
+  /// Send Password Reset Email
+  Future<bool> sendPasswordResetEmail(String email) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      await _firebaseAuth.sendPasswordResetEmail(email: email.trim());
+      state = state.copyWith(isLoading: false);
+      return true;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('❌ [FirebaseAuth] Password reset failed: ${e.code}');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: _mapFirebaseAuthError(e.code, e.message),
+      );
+      return false;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to send password reset email.',
+      );
+      return false;
+    }
+  }
+
+  /// Check if Current Email is Verified
+  Future<bool> checkEmailVerified() async {
+    try {
+      final fbUser = _firebaseAuth.currentUser;
+      if (fbUser != null) {
+        await fbUser.reload();
+        return _firebaseAuth.currentUser?.emailVerified ?? false;
+      }
+    } catch (e) {
+      debugPrint('Error checking email verification: $e');
+    }
+    return false;
+  }
+
+  /// Resend Verification Email
+  Future<bool> resendVerificationEmail() async {
+    try {
+      final fbUser = _firebaseAuth.currentUser;
+      if (fbUser != null) {
+        await fbUser.sendEmailVerification();
+        return true;
+      }
+    } on FirebaseAuthException catch (e) {
+      state = state.copyWith(errorMessage: _mapFirebaseAuthError(e.code, e.message));
+    } catch (e) {
+      debugPrint('Error resending email verification: $e');
+    }
+    return false;
   }
 
   /// Initiate Firebase Phone OTP Verification
@@ -323,18 +493,38 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   String _mapFirebaseAuthError(String code, String? fallbackMessage) {
     switch (code) {
+      // Email & Password errors
+      case 'email-already-in-use':
+        return 'This email address is already registered. Please log in instead.';
+      case 'invalid-credential':
+      case 'wrong-password':
+        return 'That email or password is incorrect. Please check and try again.';
+      case 'user-not-found':
+        return 'No account exists with this email. Please create an account first.';
+      case 'weak-password':
+        return 'The password provided is too weak. Please use at least 6 characters.';
+      case 'invalid-email':
+        return 'Please enter a valid email address.';
+      case 'user-disabled':
+        return 'This account has been disabled. Please contact support.';
+      case 'operation-not-allowed':
+        return 'This authentication method is currently not enabled.';
+
+      // Phone OTP errors
       case 'invalid-verification-code':
-        return 'The verification code you entered is invalid. Please check and re-enter.';
+        return 'That verification code is incorrect. Please check and re-enter.';
       case 'session-expired':
-        return 'The verification code has expired. Please request a new code.';
+        return 'That verification code has expired. Please request a new code.';
       case 'invalid-phone-number':
         return 'Please enter a valid international phone number format (e.g. +1 555 123 4567).';
-      case 'too-many-requests':
-        return 'Too many attempts. Please wait a few minutes before trying again.';
       case 'quota-exceeded':
-        return 'SMS quota exceeded for today. Please try again later.';
+        return 'SMS quota exceeded for today. Please try again later or use Email/Google.';
+
+      // General errors
+      case 'too-many-requests':
+        return 'Too many attempts. Please wait a moment before trying again.';
       case 'network-request-failed':
-        return 'Network connection issue. Please check your internet connection.';
+        return 'Something went wrong. Please check your internet connection and try again.';
       default:
         return fallbackMessage ?? 'An authentication error occurred. Please try again.';
     }
